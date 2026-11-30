@@ -79,8 +79,8 @@ var CONFIG = {
         //     link:  "files/work/guochao-onepager.pdf"
         // },
         {
-            title: "智能取数助手（SQL）",
-            desc:  "Practice SQL on a synthetic dataset in the browser, with 24 exercises and result checks against reference queries. The page runs your SQL locally and does not call a model. A separate downloadable project provides six read-only MCP tools for inspecting the scenario, schema and metrics, and for checking or running queries.",
+            title: "SQL Forge (SQLF)",
+            desc:  "基于合成业务数据的 SQL 练习台，包含 24 道练习题、参考结果比对和指标说明。在线版在浏览器中执行查询，配套本地项目提供 6 个只读 MCP 工具，用于查看场景、表结构与指标口径，并检查或运行 SQL。",
             tags:  ["SQL", "SQLite", "MCP"],
             image: "assets/work-quagent-logo.svg",
             lab:   "work/quagent/index.html",

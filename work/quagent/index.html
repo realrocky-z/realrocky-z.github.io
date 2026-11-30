@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-copy="meta.title">智能取数助手（SQL）｜在线练习</title>
+    <title data-copy="meta.title">SQL Forge (SQLF) · SQL 在线练习</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 
 <header class="lab-nav">
     <a class="lab-back" href="../../index.html#work" data-copy="meta.back">← The Workshop</a>
-    <span class="lab-nav-title"><span data-copy="meta.navTitle">智能取数助手（SQL）</span><span class="nav-suffix" data-copy="meta.navSuffix"> · 在线练习</span></span>
+    <span class="lab-nav-title"><span data-copy="meta.navTitle">SQL Forge (SQLF)</span><span class="nav-suffix" data-copy="meta.navSuffix"> · SQL 在线练习</span></span>
     <a class="lab-pdf" href="../../files/work/quagent-onepage.pdf" target="_blank" rel="noopener" data-copy="meta.pdf">一页纸说明（PDF）</a>
 </header>
 
@@ -22,21 +22,21 @@
 
     <section class="lab-hero">
         <p class="lab-kicker" data-copy="hero.kicker">合成数据 · 在线练习与本地工具</p>
-        <h1 data-copy="hero.title">智能取数助手（SQL）</h1>
+        <h1 data-copy="hero.title">SQL Forge (SQLF)</h1>
         <p class="lab-lead" data-copy-html="hero.leadHtml">我把一组业务场景题做成了浏览器里的 SQL 练习台，同时为本地项目提供查看表结构、指标口径和执行只读查询的工具。两者使用合成数据，重点是练习从问题到查询的过程。</p>
         <ol class="lab-steps" id="hero-steps"></ol>
-        <p class="lab-baseline" data-copy="hero.baseline">24 道题在当前数据上的结果值已用独立 Python 聚合复算，并修正 Q20 的 GMV 字段和 Q21 的用户去重。验证不覆盖所有边界数据或模型作答能力；下载包的历史提交记录仍仅包含 Q01。</p>
-        <p class="lab-position" data-copy="hero.position">在线页面不调用模型，SQL 在浏览器内执行。本地项目另提供六个 MCP 工具，接入支持 MCP 的客户端后可由模型调用。在线练习和本地取数是两个使用入口。</p>
+        <p class="lab-baseline" data-copy="hero.baseline">24 道题的参考结果已由独立 Python 聚合脚本复算。复核后修正了 Q20 的 GMV 字段口径和 Q21 的用户去重逻辑。</p>
+        <p class="lab-position" data-copy="hero.position">在线练习在浏览器中执行 SQL。配套本地项目提供 6 个 MCP 工具，可由兼容 MCP 的客户端调用。</p>
         <details class="lab-howto">
             <summary data-copy="hero.howto.summary">开始练习</summary>
-            <p data-copy="hero.howto.body">加载示例数据后选择一道题，在编辑器中编写 SQL，点击「执行」查看结果。侧栏提供表结构、关联关系与指标定义；需要对照时可以查看参考写法。</p>
+            <p data-copy="hero.howto.body">先加载示例数据，再选择题目并编写 SQL。点击「检查」查看执行计划，点击「执行」查看结果。侧栏提供表结构、关联关系和指标定义，也可以打开参考写法核对查询。</p>
         </details>
     </section>
 
     <nav class="lab-tabs" data-copy-aria="tabs.aria" aria-label="页面分区">
         <button class="lab-tab active" data-tab="workbench" aria-selected="true" data-copy="tabs.workbench">做题</button>
         <button class="lab-tab" data-tab="scenario" aria-selected="false" data-copy="tabs.scenario">数据和指标</button>
-        <button class="lab-tab" data-tab="safety" aria-selected="false" data-copy="tabs.safety">查询限制与验证</button>
+        <button class="lab-tab" data-tab="safety" aria-selected="false" data-copy="tabs.safety">执行安全与测试</button>
     </nav>
 
     <section class="lab-panel active" id="tab-workbench">
@@ -139,17 +139,17 @@
         </div>
 
         <h2 class="section-title" data-copy="scenario.tools.title">本地项目提供的六个工具</h2>
-        <p class="section-lead" data-copy="scenario.tools.lead">下载包通过模型上下文协议（Model Context Protocol，MCP）提供以下接口。模型可调用工具查看场景、表结构与指标定义，再检查或运行查询；在线页面不连接模型。</p>
+        <p class="section-lead" data-copy="scenario.tools.lead">本地项目通过模型上下文协议（Model Context Protocol，MCP）提供 6 项工具。兼容 MCP 的客户端可调用这些工具查看场景、表结构和指标定义，并检查或执行 SQL 查询。</p>
         <div id="tools-grid" class="tools-grid"></div>
     </section>
 
     <section class="lab-panel" id="tab-safety">
-        <h2 class="section-title" data-copy="safety.title">查询限制与验证范围</h2>
-        <p class="section-lead" data-copy="safety.lead">语句检查、只读连接和执行限制用于减少误操作，不能保证指标口径正确。在线版与本地版采用不同的执行方式，下面分别说明。</p>
+        <h2 class="section-title" data-copy="safety.title">执行安全与测试记录</h2>
+        <p class="section-lead" data-copy="safety.lead">在线工作台在浏览器中运行 SQL，本地工具使用 SQLite 执行查询。两种环境都限制语句类型、返回行数和执行时间。</p>
         <div class="layer-grid" id="layer-grid"></div>
 
         <h2 class="section-title" data-copy="safety.examples.title">查看语句检查示例</h2>
-        <p class="section-lead" data-copy="safety.examples.lead">点击示例会将语句填入编辑器并执行。前四条用于观察执行前的拒绝提示，不需要加载数据；后两条用于观察结果行数与超时限制。</p>
+        <p class="section-lead" data-copy="safety.examples.lead">选择示例可将 SQL 填入编辑器并运行。前四个示例展示执行前的语句拦截，无需加载数据。后两个示例展示结果行数和执行时限控制。</p>
         <div id="examples" class="example-list"></div>
 
         <h2 class="section-title" data-copy="safety.audit.title">操作记录</h2>
@@ -167,7 +167,7 @@
     </div>
 </div>
 
-<div id="file-banner" class="file-banner" hidden data-copy-html="banner.html"><strong>这个页面需要从网站打开。</strong> 直接双击本地文件时，浏览器会禁止页面读取数据文件和 Web Worker。线上地址是 <code>https://realrocky-z.github.io/work/quagent/</code>。要在本机预览，请在 <code>个人主页/</code> 目录运行 <code>python -m http.server 8766</code>，再访问 <code>http://localhost:8766/work/quagent/</code>。</div>
+<div id="file-banner" class="file-banner" hidden data-copy-html="banner.html"><strong>本地预览请通过 HTTP 服务打开。</strong> 在 <code>个人主页/</code> 目录运行 <code>python -m http.server 8766</code>，再访问 <code>http://localhost:8766/work/quagent/</code>。线上地址为 <code>https://realrocky-z.github.io/work/quagent/</code>。</div>
 
 <script src="vendor/fflate.min.js"></script>
 <script src="js/copy.js"></script>

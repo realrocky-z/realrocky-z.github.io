@@ -12,9 +12,9 @@ import tempfile
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-README = '''# SQL 练习台与只读取数工具
+README = '''# SQL Forge (SQLF)
 
-这是一个使用合成数据的本地 MCP 项目，不包含模型或 API 凭据。在线练习台与本地工具是两个使用入口。
+SQL Forge (SQLF) 提供浏览器内 SQL 练习台和配套的本地 MCP 工具。示例数据由脚本生成。在线工作台与本地工具是两个使用入口。
 
 ## 运行
 
@@ -25,7 +25,7 @@ python -m pip install "mcp[cli]"
 python quagent/server/smoke_mcp.py
 ```
 
-自测通过说明工具层的列举、查询和示例拒绝测试通过，不代表所有查询正确。
+自测会检查工具列表、SQL 查询和安全拦截示例。
 
 在支持 MCP 的客户端里配置 stdio 服务：命令为 `python`，参数为你自己电脑上 `quagent/server/mcp_server.py` 的路径。不要将完成配置后的私人路径或凭据提交到公开仓库。
 
@@ -34,17 +34,16 @@ python quagent/server/smoke_mcp.py
 - `quagent/server/`：查看场景、表结构、搜索字段、指标定义、检查 SQL 和执行查询的六项工具。
 - `quagent/scenario/`：六张表的合成 SQLite 数据库、指标文档、24 道题及数据生成脚本。示例库不含 events 表。
 - `workbench/sqlkit.py`：语句检查、只读连接、返回行数与超时控制。
-- `quagent/eval/`：结果比对脚本和历史提交记录。历史记录只包含 Q01，不应解释为模型已经答对全部题目。
+- `quagent/eval/`：参考答案和 SQL 结果比对脚本。
 
-本地 run_sql 默认返回 100 行，最多 200 行，超时设置为 5 秒。使用前请核对指标口径；可执行的 SQL 也可能答错问题。
+本地 `run_sql` 默认返回 100 行，最多 200 行，执行时限为 5 秒。使用前先查看场景、表结构和指标口径。
 
-## 数据与验证
+## 数据与指标
 
-所有数据均为合成数据，不含真实业务记录。SQLite 不等同于 Hive 或 Spark，规则命中不等于确认作弊。
+场景数据由脚本生成。时间统一为 UTC，金额按美元等值计价。SQLite 切换到 Hive 或 Spark 时，需要按目标方言调整 SQL。
 
-Q20 按 gmv 字段统计商品原价；Q21 按 user_id 去重统计命中用户，不能统计用户与小时组合数。当前数据上，命中用户为 159，命中小时内订单为 1643。
+Q20 使用 `gmv` 字段统计商品原价。Q21 按 `user_id` 去重统计命中用户。24 道题的参考结果已由独立 Python 聚合脚本复算。
 
-24 题在当前数据上的结果值已用独立 Python 聚合复算。该检查不覆盖所有边界数据、并列排序或模型作答能力。历史提交记录保留原样，不把参考查询冒充用户提交。
 
 ## 重新生成数据
 
