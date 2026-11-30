@@ -161,7 +161,7 @@
 (function () {
     var workGrid = document.getElementById('work-grid');
     if (workGrid && CONFIG.work) {
-        workGrid.innerHTML = renderCards(CONFIG.work);
+        workGrid.innerHTML = renderWorkCards(CONFIG.work);
     }
 })();
 
@@ -226,6 +226,34 @@
 })();
 
 // ===== Helpers =====
+function renderWorkCards(items) {
+    return items.map(function (item) {
+        var tags = (item.tags || []).map(function (tag) {
+            return '<span>' + escapeHTML(tag) + '</span>';
+        }).join('');
+        var year = item.year
+            ? '<span class="work-year">' + escapeHTML(item.year) + '</span>'
+            : '';
+        var actions = '';
+        if (item.lab) {
+            actions += '<a class="btn-download btn-view" href="' + escapeAttr(item.lab) + '">Try the Demo</a>';
+        } else if (item.link) {
+            actions += '<a class="btn-download btn-view" href="' + escapeAttr(item.link) + '" target="_blank" rel="noopener">Open project</a>';
+        }
+        if (item.link && item.lab) {
+            actions += '<a class="card-secondary" href="' + escapeAttr(item.link) + '" target="_blank" rel="noopener">One-page PDF</a>';
+        }
+        return '<article class="work-item">'
+            + '<div class="work-icon"><img src="' + escapeAttr(item.image) + '" alt="" loading="lazy"></div>'
+            + '<div class="work-content">'
+            + '<div class="work-heading"><h3>' + escapeHTML(item.title) + '</h3>' + year + '</div>'
+            + (item.desc ? '<p>' + escapeHTML(item.desc) + '</p>' : '')
+            + (tags ? '<div class="work-tags">' + tags + '</div>' : '')
+            + (actions ? '<div class="work-actions">' + actions + '</div>' : '')
+            + '</div></article>';
+    }).join('');
+}
+
 function renderCards(items) {
     var html = '';
     items.forEach(function (item) {
