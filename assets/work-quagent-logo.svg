@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="title desc">
+  <title id="title">SQL 取数助手标志</title>
+  <desc id="desc">数据库、查询终端与经过校验的数据结果组成的简洁线条标志。</desc>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(480 300) scale(1.38) translate(-480 -300)">
+    <!-- Quiet corner marks frame the symbol without boxing it in. -->
+    <g stroke="#9DBFC0" stroke-width="3" opacity=".72">
+      <path d="M330 183v-18h28M630 165h28v18M330 417v18h28M630 435h28v-18"/>
+    </g>
+    <!-- Read-only data source. -->
+    <g stroke="#263A4A" stroke-width="8">
+      <ellipse cx="382" cy="245" rx="44" ry="17"/>
+      <path d="M338 245v91c0 10 20 18 44 18s44-8 44-18v-91"/>
+      <path d="M338 277c0 10 20 18 44 18s44-8 44-18M338 307c0 10 20 18 44 18s44-8 44-18"/>
+    </g>
+    <path d="M382 354v-22" stroke="#1596A3" stroke-width="8"/>
+    <!-- Query path and terminal prompt. -->
+    <path d="M426 291h40m86 0h38" stroke="#263A4A" stroke-width="8"/>
+    <circle cx="446" cy="291" r="5" fill="#1596A3" stroke="none"/>
+    <circle cx="570" cy="291" r="5" fill="#1596A3" stroke="none"/>
+    <g stroke="#1596A3" stroke-width="9">
+      <path d="m478 272 22 19-22 19M521 310h20"/>
+    </g>
+    <!-- Validated result: three tidy rows and a check. -->
+    <g stroke="#263A4A" stroke-width="8">
+      <path d="M590 246h43a13 13 0 0 1 13 13v65a13 13 0 0 1-13 13h-43"/>
+      <path d="M605 268h20M605 291h14M605 314h9"/>
+    </g>
+    <path d="m637 291 10 10 20-23" stroke="#1596A3" stroke-width="8"/>
+    <!-- Small signal points hint at a connected tool chain. -->
+    <g fill="#C87D43" stroke="none">
+      <circle cx="382" cy="245" r="4"/>
+      <circle cx="500" cy="291" r="4"/>
+    </g>
+  </g>
+</svg>

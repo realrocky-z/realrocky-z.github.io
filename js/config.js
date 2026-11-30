@@ -82,7 +82,7 @@ var CONFIG = {
             title: "智能取数助手（SQL）",
             desc:  "Practice SQL on a synthetic dataset in the browser, with 24 exercises and result checks against reference queries. The page runs your SQL locally and does not call a model. A separate downloadable project provides six read-only MCP tools for inspecting the scenario, schema and metrics, and for checking or running queries.",
             tags:  ["SQL", "SQLite", "MCP"],
-            image: "assets/work-quagent.png",
+            image: "assets/work-quagent-logo.svg",
             lab:   "work/quagent/index.html",
             link:  "files/work/quagent-onepage.pdf"
         }
