@@ -270,8 +270,13 @@ function renderCards(items) {
                         ? '<a class="card-secondary" href="' + escapeAttr(item.link) + '" target="_blank" rel="noopener">One-page PDF</a>'
                         : '')
                    + '</div>';
+        } else if (item.file) {
+            action = '<div class="card-actions">'
+                   + '<a class="btn-download btn-view" href="' + escapeAttr(item.file) + '" target="_blank" rel="noopener">View</a>'
+                   + '<button class="btn-download" data-file="' + escapeAttr(item.file) + '" data-label="' + escapeAttr(item.title) + '">Download</button>'
+                   + '</div>';
         } else if (item.link) {
-            action = '<a class="btn-download btn-view" href="' + escapeAttr(item.link) + '" target="_blank" rel="noopener">Open PDF</a>';
+            action = '<a class="btn-download btn-view" href="' + escapeAttr(item.link) + '" target="_blank" rel="noopener">View</a>';
         } else {
             action = '<button class="btn-download" data-file="' + escapeAttr(item.file) + '" data-label="' + escapeAttr(item.title) + '">Download file</button>';
         }

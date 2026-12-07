@@ -47,6 +47,13 @@ var CONFIG = {
             tags:  ["Bayesian Statistics"],
             file:  "files/bayes_stat_course_note_by_rocky.pdf",
             image: "assets/bayesian.png"
+        },
+        {
+            title: "Linear Regression and Causal Inference Notes",
+            desc:  "Lecture notes covering simple and multiple linear regression, finite- and large-sample settings, parameter estimation, hypothesis testing, prediction, and model evaluation. They introduce causal inference methods such as propensity score matching and regression discontinuity, and prepare students for residual diagnostics, variable selection, generalized linear models, and panel-data analysis in business and economic statistics.",
+            tags:  ["Econometrics", "Linear Regression", "Causal Inference"],
+            file:  "files/linear_regression_and_causal_inference.pdf",
+            image: "assets/doc-placeholder.svg"
         }
     ],
 
