@@ -1,178 +1,164 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title data-copy="meta.title">SQL Forge (SQLF) · SQL 在线练习</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="css/quagent.css">
-</head>
-<body class="lab-page">
-
-<header class="lab-nav">
-    <a class="lab-back" href="../../index.html#work" data-copy="meta.back">← The Workshop</a>
-    <span class="lab-nav-title"><span data-copy="meta.navTitle">SQL Forge (SQLF)</span><span class="nav-suffix" data-copy="meta.navSuffix"> · SQL 在线练习</span></span>
-    <a class="lab-pdf" href="../../files/work/quagent-onepage.pdf" target="_blank" rel="noopener" data-copy="meta.pdf">一页纸说明（PDF）</a>
-</header>
-
-<main class="lab-main">
-
-    <section class="lab-hero">
-        <p class="lab-kicker" data-copy="hero.kicker">合成数据 · 在线练习与本地工具</p>
-        <h1 data-copy="hero.title">SQL Forge (SQLF)</h1>
-        <p class="lab-lead" data-copy-html="hero.leadHtml">我把一组业务场景题做成了浏览器里的 SQL 练习台，同时为本地项目提供查看表结构、指标口径和执行只读查询的工具。两者使用合成数据，重点是练习从问题到查询的过程。</p>
-        <ol class="lab-steps" id="hero-steps"></ol>
-        <p class="lab-baseline" data-copy="hero.baseline">24 道题的参考结果已由独立 Python 聚合脚本复算。复核后修正了 Q20 的 GMV 字段口径和 Q21 的用户去重逻辑。</p>
-        <p class="lab-position" data-copy="hero.position">在线练习在浏览器中执行 SQL。配套本地项目提供 6 个 MCP 工具，可由兼容 MCP 的客户端调用。</p>
-        <details class="lab-howto">
-            <summary data-copy="hero.howto.summary">开始练习</summary>
-            <p data-copy="hero.howto.body">先加载示例数据，再选择题目并编写 SQL。点击「检查」查看执行计划，点击「执行」查看结果。侧栏提供表结构、关联关系和指标定义，也可以打开参考写法核对查询。</p>
-        </details>
-    </section>
-
-    <nav class="lab-tabs" data-copy-aria="tabs.aria" aria-label="页面分区">
-        <button class="lab-tab active" data-tab="workbench" aria-selected="true" data-copy="tabs.workbench">做题</button>
-        <button class="lab-tab" data-tab="scenario" aria-selected="false" data-copy="tabs.scenario">数据和指标</button>
-        <button class="lab-tab" data-tab="safety" aria-selected="false" data-copy="tabs.safety">执行安全与测试</button>
-    </nav>
-
-    <section class="lab-panel active" id="tab-workbench">
-        <div class="wb-grid">
-
-            <aside class="q-panel">
-                <div class="q-head">
-                    <h2 data-copy="workbench.questionsTitle">练习题</h2>
-                    <span id="progress-label">0/24</span>
-                </div>
-                <p class="q-sub" data-copy="workbench.questionsSub">24 道题来自同一个模拟场景。写 SQL，执行后按结果集和标准答案比对。</p>
-                <select id="q-select" class="q-select" data-copy-aria="workbench.selectAria" aria-label="选择题目"></select>
-                <div id="q-list" class="q-list"></div>
-                <button id="btn-reset-progress" class="link-btn" data-copy="workbench.reset">清空做题记录</button>
-            </aside>
-
-            <section class="editor-panel">
-                <div class="q-detail">
-                    <div class="q-meta" id="q-meta"></div>
-                    <h2 id="q-title" data-copy="workbench.loadingTitle">正在加载题目…</h2>
-                    <p id="q-text"></p>
-                </div>
-
-                <textarea id="sql-editor" spellcheck="false" data-copy-aria="workbench.editorAria" aria-label="SQL 编辑器" data-copy-placeholder="workbench.placeholder" placeholder="在这里写一条查询，比如 SELECT city, COUNT(*) AS orders FROM orders GROUP BY city;"></textarea>
-
-                <div class="editor-bar">
-                    <button id="btn-validate" class="lab-btn" data-copy="workbench.buttons.validate">检查</button>
-                    <button id="btn-run" class="lab-btn primary" data-copy="workbench.buttons.run">执行</button>
-                    <button id="btn-clear" class="lab-btn ghost" data-copy="workbench.buttons.clear">清空</button>
-                    <button id="btn-solution" class="lab-btn ghost" data-copy="workbench.buttons.solution">参考写法</button>
-                    <span id="db-status" class="db-status" data-copy="workbench.dbStatus">示例数据未加载</span>
-                </div>
-
-                <div id="verdict" class="verdict" hidden></div>
-
-                <div id="result-wrap" class="result-wrap">
-                    <p class="empty" data-copy="workbench.resultEmpty">点「执行」之后，结果会显示在这里。</p>
-                </div>
-            </section>
-
-            <aside class="side-panel">
-                <div class="load-card" id="load-card">
-                    <h3 data-copy="sidebar.load.title">示例数据</h3>
-                    <p id="load-note" data-copy="sidebar.load.note">六张表，压缩后大约 3.5MB。第一次点加载会下载这份数据，之后查询都在浏览器里完成，不会发到任何服务器。</p>
-                    <button id="btn-load" class="lab-btn primary" data-copy="sidebar.load.button">加载示例数据</button>
-                </div>
-
-                <div class="side-block download-block">
-                    <h3 data-copy="sidebar.download.title">完整项目</h3>
-                    <p class="download-lead" data-copy="sidebar.download.lead">在线版用于编写 SQL 和比对结果。本地项目提供六个 MCP 工具，接入支持 MCP 的客户端后可由模型调用。</p>
-                    <button id="btn-download" class="lab-btn" data-copy="sidebar.download.button">下载完整项目（约 3.6MB）</button>
-                    <p id="download-status" class="download-status" hidden></p>
-                    <details class="download-steps">
-                        <summary data-copy="sidebar.download.stepsSummary">下载后怎么运行</summary>
-                        <ol>
-                            <li data-copy-html="sidebar.download.steps.0">解压，确认目录里有 <code>quagent/</code> 和 <code>workbench/</code> 两个文件夹。</li>
-                            <li data-copy-html="sidebar.download.steps.1">安装依赖，运行 <code>python -m pip install "mcp[cli]"</code>。</li>
-                            <li data-copy-html="sidebar.download.steps.2">运行 <code>python quagent/server/smoke_mcp.py</code>，看到 <code>ALL PASS</code> 说明工具层正常。</li>
-                            <li data-copy-html="sidebar.download.steps.3">参考 <code>quagent/harness/install.md</code> 配置支持 MCP 的客户端，使用包内场景和工具进行取数。</li>
-                        </ol>
-                    </details>
-                    <a class="download-fallback" href="../../files/work/quagent-local.zip" download data-copy="sidebar.download.fallback">浏览器不支持进度时，点这里直接下载</a>
-                </div>
-
-                <div class="side-block">
-                    <h3 data-copy="sidebar.tables.title">六张表分别是什么</h3>
-                    <div id="side-tables" class="side-tables"></div>
-                    <button class="link-btn" data-goto="scenario" data-copy="sidebar.tables.all">查看每张表的全部字段</button>
-                </div>
-
-                <div class="side-block">
-                    <h3 data-copy="sidebar.joins.title">表之间怎么关联</h3>
-                    <ul id="side-joins" class="side-joins"></ul>
-                </div>
-
-                <div class="side-block">
-                    <h3 data-copy="sidebar.metrics.title">指标怎么算</h3>
-                    <div id="side-metrics" class="side-metrics"></div>
-                    <button class="link-btn" data-goto="scenario" data-copy="sidebar.metrics.all">查看全部指标算法</button>
-                </div>
-            </aside>
-
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SQL Forge · 你的业务，你的工作台</title>
+    <link rel="stylesheet" href="css/forge.css" />
+  </head>
+  <body>
+    <header>
+      <a href="../../index.html#work">← Workshop</a
+      ><strong>SQL FORGE <small>02 / 工作台</small></strong
+      ><a href="practice.html">打开 24 题练习示例 ↗</a>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">从一份数据，到一个可带走的分析项目</p>
+          <h1>你的业务，<em>你的工作台。</em></h1>
+          <p>
+            导入数据，说明口径，保存查询。把整个项目带走，在下一次分析时接着做。
+          </p>
         </div>
-    </section>
-
-    <section class="lab-panel" id="tab-scenario">
-        <h2 class="section-title" data-copy="scenario.schema.title">先看数据长什么样</h2>
-        <p class="section-lead" data-copy-html="scenario.schema.leadHtml">写聚合之前先确认一行代表什么。订单表里一行是一单，设备表里一行是某个账号用过某台设备。同一台设备可以对应多个账号，所以算用户规模时要按 <code>user_id</code> 去重，不能数设备，也不能数订单行。</p>
-        <div id="schema-grid" class="schema-grid"></div>
-
-        <div class="scenario-split">
-            <div>
-                <h2 class="section-title" data-copy="scenario.metrics.title">每个指标怎么算</h2>
-                <div id="metrics-box" class="prose"></div>
-            </div>
-            <div>
-                <h2 class="section-title" data-copy="scenario.joins.title">表之间怎么关联，哪里容易算错</h2>
-                <div id="joins-box" class="prose"></div>
-            </div>
+        <div class="hero-note">
+          <span>01 接入数据</span><span>02 确认含义</span
+          ><span>03 查询与复核</span><span>04 导出与复现</span>
         </div>
-
-        <h2 class="section-title" data-copy="scenario.tools.title">本地项目提供的六个工具</h2>
-        <p class="section-lead" data-copy="scenario.tools.lead">本地项目通过模型上下文协议（Model Context Protocol，MCP）提供 6 项工具。兼容 MCP 的客户端可调用这些工具查看场景、表结构和指标定义，并检查或执行 SQL 查询。</p>
-        <div id="tools-grid" class="tools-grid"></div>
-    </section>
-
-    <section class="lab-panel" id="tab-safety">
-        <h2 class="section-title" data-copy="safety.title">执行安全与测试记录</h2>
-        <p class="section-lead" data-copy="safety.lead">在线工作台在浏览器中运行 SQL，本地工具使用 SQLite 执行查询。两种环境都限制语句类型、返回行数和执行时间。</p>
-        <div class="layer-grid" id="layer-grid"></div>
-
-        <h2 class="section-title" data-copy="safety.examples.title">查看语句检查示例</h2>
-        <p class="section-lead" data-copy="safety.examples.lead">选择示例可将 SQL 填入编辑器并运行。前四个示例展示执行前的语句拦截，无需加载数据。后两个示例展示结果行数和执行时限控制。</p>
-        <div id="examples" class="example-list"></div>
-
-        <h2 class="section-title" data-copy="safety.audit.title">操作记录</h2>
-        <p class="section-lead" data-copy-html="safety.audit.leadHtml">在线页面在浏览器本地保存最近 30 次操作。本地工具的调用日志写入项目目录下的 <code>scenario/query-log.jsonl</code>。</p>
-        <div id="audit-box" class="audit-box"><p class="empty" data-copy="safety.audit.empty">还没有操作。</p></div>
-    </section>
-
-</main>
-
-<div id="modal" class="modal-backdrop" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <h2 id="modal-title"></h2>
-        <p id="modal-body"></p>
-        <div id="modal-actions" class="modal-actions"></div>
-    </div>
-</div>
-
-<div id="file-banner" class="file-banner" hidden data-copy-html="banner.html"><strong>本地预览请通过 HTTP 服务打开。</strong> 在 <code>个人主页/</code> 目录运行 <code>python -m http.server 8766</code>，再访问 <code>http://localhost:8766/work/quagent/</code>。线上地址为 <code>https://realrocky-z.github.io/work/quagent/</code>。</div>
-
-<script src="vendor/fflate.min.js"></script>
-<script src="js/copy.js"></script>
-<script src="js/guard.js"></script>
-<script src="js/compare.js"></script>
-<script src="js/app.js"></script>
-</body>
+      </section>
+      <section class="sources card">
+        <div>
+          <b>从这里开始</b>
+          <p>示例可直接运行；自己的文件只在当前浏览器中处理。</p>
+        </div>
+        <button id="demo">体验备件业务</button
+        ><button id="delivery">加载外卖业务</button
+        ><label class="button"
+          >导入 SQLite / CSV<input
+            id="data-file"
+            type="file"
+            accept=".db,.sqlite,.sqlite3,.csv"
+            multiple
+            hidden /></label
+        ><label class="button"
+          >恢复项目<input id="project-file" type="file" accept=".json" hidden
+        /></label>
+      </section>
+      <p id="status" role="status" aria-live="polite">
+        选择示例，或导入自己的数据库。尚未加载数据。
+      </p>
+      <div class="layout">
+        <aside class="card">
+          <p class="eyebrow">DATA EXPLORER</p>
+          <h2>表与字段</h2>
+          <p class="muted">
+            点击表名预览前 20 行。结构自动读取，业务含义由你确认。
+          </p>
+          <div id="schema"><p class="empty">数据载入后显示表结构</p></div>
+        </aside>
+        <section class="card editor">
+          <div class="section-head">
+            <h2>SQL 工作区</h2>
+            <span class="pill">SQLite · 只读</span>
+          </div>
+          <label for="sql">查询语句</label
+          ><textarea
+            id="sql"
+            spellcheck="false"
+            placeholder="SELECT * FROM your_table LIMIT 20;"
+          ></textarea>
+          <div class="actions">
+            <button id="run" class="primary" disabled>运行查询</button
+            ><button id="plan" disabled>查看执行计划</button
+            ><button id="save" disabled>保存查询</button
+            ><button id="csv" disabled>导出结果 CSV</button>
+          </div>
+          <div id="result" class="result">
+            <p class="empty">
+              先选择一个示例，运行第一条查询。结果不会自动被当作正确答案。
+            </p>
+          </div>
+          <h3>已保存查询</h3>
+          <div id="queries"></div>
+          <details>
+            <summary>最近运行记录</summary>
+            <pre id="log">尚无记录</pre>
+          </details>
+        </section>
+        <aside class="card">
+          <p class="eyebrow">BUSINESS CONTEXT</p>
+          <h2>把口径写清楚</h2>
+          <label for="title">项目名称</label
+          ><input id="title" value="我的 SQL 项目" maxlength="120" /><label
+            for="notes"
+            >表粒度、关联键、指标和复核依据</label
+          ><textarea
+            id="notes"
+            placeholder="例如：一行一条采购订单明细；收货先按订单明细聚合再关联；欠交 = 订购 - 累计收货。"
+          ></textarea>
+          <p class="muted">
+            CSV 列先按 TEXT 导入，保留编号与前导零。计算前确认类型，必要时显式
+            CAST。多个 CSV 的文件名成为表名。
+          </p>
+          <button id="export" class="primary full" disabled>
+            导出完整项目
+          </button>
+          <p class="muted">
+            包含数据库、口径、当前 SQL
+            和已保存查询。刷新前请导出；浏览器关闭后不会自动保存。
+          </p>
+          <button id="context" disabled>导出 Agent 交接说明</button>
+        </aside>
+      </div>
+      <section class="card walkthrough">
+        <p class="eyebrow">BUILD → USE → REPLAY</p>
+        <h2>SQL Forge 怎样变成一个业务工作台？</h2>
+        <div class="steps">
+          <article>
+            <b>1. 准备数据</b>
+            <p>
+              一个 SQLite 文件，或多份 UTF-8
+              CSV。两种示例使用同一套导入和查询功能。
+            </p>
+          </article>
+          <article>
+            <b>2. 写下口径</b>
+            <p>
+              核对字段和表粒度，记录关联键。AI
+              可协助起草，但字段名不能证明业务含义。
+            </p>
+          </article>
+          <article>
+            <b>3. 验证一次</b>
+            <p>
+              备件示例预期：PO-100 欠交 40，PO-200 欠交 0，PO-300 欠交
+              50。两笔收货必须先汇总。
+            </p>
+          </article>
+          <article>
+            <b>4. 换个环境</b>
+            <p>
+              导出项目，在新窗口恢复并运行同一查询。数据、口径与查询一起迁移。
+            </p>
+          </article>
+        </div>
+        <div class="actions">
+          <a class="button" href="../../files/work/sqlf-workbench.zip" download
+            >下载同款工作台</a
+          ><a class="button" href="guide.html">使用与复现说明 ↗</a
+          ><a class="button" href="../../files/work/quagent-local.zip" download
+            >原 MCP 示例包</a
+          >
+        </div>
+        <p class="muted">
+          当前支持本地 SQLite / CSV；远程数据库、自动生成 SQL 和 Hive / Spark
+          适配尚未实现。导出项目包含原始数据，请按数据权限分享。
+        </p>
+      </section>
+    </main>
+    <footer>SQL FORGE · 让每一次分析都有来路。</footer>
+    <script src="vendor/fflate.min.js"></script>
+    <script src="js/forge-core.js"></script>
+    <script src="js/forge.js"></script>
+  </body>
 </html>

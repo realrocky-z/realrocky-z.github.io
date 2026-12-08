@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "checks": [
+    "browser UI sample 40/0/50",
+    "saved query and title exported",
+    "download JSON and restore in new page",
+    "CSV upload preserves 001",
+    "write rejected",
+    "timeout and reload recovery",
+    "second scenario six tables and six city rows",
+    "390px no page overflow",
+    "workbench ZIP downloaded"
+  ],
+  "date": "2026-12-08T15:58:53.140Z"
+}

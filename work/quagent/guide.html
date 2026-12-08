@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>SQLF 使用与复现</title><link rel="stylesheet" href="css/forge.css"><main><a href="index.html">← 返回工作台</a><article class="card"><pre style="font:16px/1.9 system-ui;white-space:pre-wrap"># SQL Forge 02 使用与复现
+本版把数据、业务说明和查询组成一个可导出的项目。浏览器工作台不自动生成 SQL；Agent 可使用导出的交接说明协助起草。
+
+## 三分钟演示
+1. 点击“体验备件业务”，运行预置查询。
+2. 核对三行欠交结果 40、0、50。总订购230，收货140，欠交90。
+3. 修改项目名称和口径，保存一条查询。
+4. 导出完整项目，在另一个窗口恢复并运行；结果应一致。
+5. 点击“加载外卖业务”，观察表结构、口径和 SQL 随场景变化。原24题在独立练习页。
+6. 下载同款工作台，解压后运行 python serve.py，访问终端显示的本地地址；无需安装第三方 Python 依赖。
+
+## 自定义数据
+支持一个 SQLite 文件，或多份 UTF-8 CSV，单次文件合计不超过30 MB。CSV 第一行是列名，文件名去掉扩展名是表名；重复表名、重复列名和错列会报错。CSV 保留为 TEXT，避免把001变成1。金额计算请明确 CAST；空字符串与 NULL 不等价。
+业务口径为可编辑文本：建议逐表写一行代表什么、关联键、指标公式、日期范围和核对依据。自动读到表结构不代表理解了业务。
+项目导出为 JSON，含数据库、当前SQL、保存查询与口径，最大恢复文件45 MB。数据保存在浏览器内存，刷新前导出。下载包是应用；项目文件是你的数据与配置，两者用途不同。
+
+## 执行和限制
+查询在 Worker 内执行，语句检查与 SQLite query_only 共同约束只读；单次返回最多1000行，超时终止线程。超时后重新加载数据或恢复项目，当前口径与SQL仍在界面。
+当前未提供远程数据库连接、结构化关系编辑器、类型推断、自动答案判定和持久化协作。CSV导出会给疑似电子表格公式加前导单引号，NULL导出为空，故结果CSV用于查看而非无损数据库备份。
+项目文件含原始数据；分享前检查数据权限。原MCP包保持独立，不宣称已随新业务自动配置。
+
+## 可复现的开发
+核心文件：forge.js 管理界面与任务；forge-worker.js 管理SQLite；forge-core.js 校验CSV和项目格式；guard.js 检查查询。
+下载包包含代码、示例、依赖许可证和测试；本版依赖已随包提供。测试使用 Node 的内置测试工具，命令见 tests/forge.test.cjs。
+</pre></article></main>

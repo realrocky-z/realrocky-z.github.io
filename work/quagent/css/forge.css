@@ -1,0 +1,273 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #20342e;
+  background: #f4f2eb;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+header,
+main,
+footer {
+  max-width: 1480px;
+  margin: auto;
+  padding: 24px 36px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #d8dfd7;
+}
+a {
+  color: #23634f;
+}
+small,
+.muted {
+  color: #66766d;
+  font-size: 13px;
+}
+h1 {
+  font-size: clamp(32px, 4vw, 60px);
+  margin: 14px 0;
+  font-weight: 650;
+  letter-spacing: -2px;
+}
+h1 em {
+  color: #27816a;
+  font-style: normal;
+}
+h2 {
+  font-size: 20px;
+  margin: 10px 0 20px;
+}
+h3 {
+  font-size: 15px;
+}
+.hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 35px 0;
+}
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #6d7a6c;
+}
+.hero-note {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  align-content: center;
+  font-size: 13px;
+}
+.card {
+  background: #fff;
+  border: 1px solid #dce2d9;
+  border-radius: 14px;
+  padding: 22px;
+}
+.sources {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sources p {
+  margin: 6px 0;
+  font-size: 13px;
+}
+.sources > div {
+  margin-right: auto;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) 300px;
+  gap: 16px;
+}
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pill {
+  font-size: 11px;
+  color: #2d7059;
+}
+button,
+.button {
+  border: 1px solid #cbd9cf;
+  background: #f7faf7;
+  color: #235441;
+  border-radius: 7px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+button:hover,
+.button:hover {
+  background: #e6f1e9;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.primary {
+  background: #216d54;
+  color: white;
+}
+.primary:hover {
+  background: #18543f;
+}
+input,
+textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ced9d1;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 13px;
+  margin: 8px 0 16px;
+}
+textarea {
+  resize: vertical;
+}
+#sql {
+  height: 240px;
+  background: #172e27;
+  color: #e6f3e9;
+  font:
+    14px/1.65 Consolas,
+    monospace;
+}
+#notes {
+  height: 280px;
+  line-height: 1.6;
+}
+label {
+  font-size: 13px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.result {
+  overflow: auto;
+  max-height: 440px;
+  margin: 20px 0;
+  border-top: 1px solid #e2e8e0;
+}
+.result table {
+  border-collapse: collapse;
+  font:
+    12px Consolas,
+    monospace;
+  min-width: 100%;
+}
+td,
+th {
+  text-align: left;
+  padding: 10px;
+  border-bottom: 1px solid #e4ebe5;
+  white-space: nowrap;
+}
+th {
+  background: #edf4ed;
+}
+.empty {
+  color: #79877d;
+  font-size: 13px;
+  padding: 20px 0;
+}
+.full {
+  width: 100%;
+}
+#schema details {
+  border-bottom: 1px solid #e3e9e2;
+  padding: 10px 0;
+}
+#schema ul {
+  padding-left: 15px;
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+#queries button {
+  margin: 4px;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+.steps p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #53665b;
+}
+.walkthrough {
+  margin-top: 24px;
+}
+#status {
+  font-size: 13px;
+  padding: 5px 0;
+  min-height: 25px;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+footer {
+  font-size: 12px;
+  color: #62786b;
+}
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 200px 1fr;
+  }
+  .layout > aside:last-child {
+    grid-column: 1/-1;
+  }
+  .steps {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 650px) {
+  header,
+  main,
+  footer {
+    padding: 18px;
+  }
+  header {
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  .hero {
+    display: block;
+  }
+  .hero-note {
+    margin-top: 20px;
+  }
+  .layout,
+  .steps {
+    display: block;
+  }
+  .card {
+    margin-bottom: 16px;
+  }
+  .layout > aside:last-child {
+    grid-column: auto;
+  }
+  h1 {
+    letter-spacing: -1px;
+  }
+}

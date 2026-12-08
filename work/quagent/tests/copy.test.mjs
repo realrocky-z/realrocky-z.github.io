@@ -23,11 +23,11 @@ function at(node, key) {
 
 const copy = loadCopy();
 
-test("index.html 引用的文案键全部存在且非空", () => {
-    const html = read("index.html");
+test("practice.html 引用的文案键全部存在且非空", () => {
+    const html = read("practice.html");
     const keys = [...html.matchAll(/data-copy(?:-html|-placeholder|-aria)?="([^"]+)"/g)]
         .map((m) => m[1]);
-    assert.ok(keys.length > 0, "index.html 没有任何 data-copy 键");
+    assert.ok(keys.length > 0, "practice.html 没有任何 data-copy 键");
     for (const key of keys) {
         const value = at(copy, key);
         assert.equal(typeof value, "string", "缺少文案键：" + key);

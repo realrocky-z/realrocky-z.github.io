@@ -87,7 +87,7 @@ var CONFIG = {
         // },
         {
             title: "SQL Forge (SQLF)",
-            desc:  "基于合成业务数据的 SQL 练习台，包含 24 道练习题、参考结果比对和指标说明。在线版在浏览器中执行查询，配套本地项目提供 6 个只读 MCP 工具，用于查看场景、表结构与指标口径，并检查或运行 SQL。",
+            desc:  "可导入 SQLite / CSV 的浏览器分析工作台：读取表结构、记录业务口径、保存查询并导出恢复完整项目。包含外卖与备件两个示例，原 24 题练习台独立保留。",
             tags:  ["SQL", "SQLite", "MCP"],
             image: "assets/work-quagent-logo.svg",
             lab:   "work/quagent/index.html",
