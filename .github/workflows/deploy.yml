@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -31,4 +32,8 @@ jobs:
         with:
           name: github-pages
           path: _site_public
-      - uses: actions/deploy-pages@v5
+      - name: Deploy SQLF and site
+        id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages
