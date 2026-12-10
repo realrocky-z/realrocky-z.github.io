@@ -69,7 +69,7 @@ self.onmessage = async ({ data: m }) => {
     } else {
       if (!db) throw Error("请先加载数据");
       if (m.cmd === "export") {
-        out = Array.from(db.export());
+        out = db.export();
         db.run("PRAGMA query_only=ON");
       } else if (m.cmd === "run" || m.cmd === "plan") {
         const g = QuagentGuard.guard(m.sql);
@@ -95,7 +95,8 @@ self.onmessage = async ({ data: m }) => {
         }
       } else throw Error("未知操作");
     }
-    self.postMessage({ id: m.id, out });
+    if (m.cmd === "export") self.postMessage({ id: m.id, out }, [out.buffer]);
+    else self.postMessage({ id: m.id, out });
   } catch (e) {
     self.postMessage({ id: m.id, error: e.message });
   }

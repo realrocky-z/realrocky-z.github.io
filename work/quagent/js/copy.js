@@ -202,7 +202,7 @@
         },
 
         banner: {
-            html: "<strong>本地预览请通过 HTTP 服务打开。</strong> 在 <code>个人主页/</code> 目录运行 <code>python -m http.server 8766</code>，再访问 <code>http://localhost:8766/work/quagent/</code>。线上地址为 <code>https://realrocky-z.github.io/work/quagent/</code>。"
+            html: "<strong>请通过本地服务打开练习页。</strong> 在 SQL Forge 解压目录运行 <code>python serve.py</code>，再打开终端显示的网址。"
         },
 
         modal: {

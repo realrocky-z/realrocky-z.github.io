@@ -7,7 +7,7 @@ test('worker: import, query, write guard, export/reopen, failed replacement',asy
  const SQL=await init({locateFile:f=>path.join(__dirname,'../vendor',f)});let response;
  const c={importScripts(){},initSqlJs:()=>Promise.resolve(SQL),URL,Uint8Array,performance,QuagentGuard:guard,self:{location:{href:'http://localhost/js/forge-worker.js'},postMessage:m=>response=m}};
  vm.createContext(c);vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/forge-worker.js'),'utf8'),c);
- const call=async(cmd,args={})=>{await c.self.onmessage({data:{id:1,cmd,...args}});return JSON.parse(JSON.stringify(response));};
+ const call=async(cmd,args={})=>{await c.self.onmessage({data:{id:1,cmd,...args}});return structuredClone(response);};
  assert.equal((await call('open',{tables:[{name:'sales',columns:['id','qty'],rows:[['001','3'],['002','4']]}]})).out[0].name,'sales');
  assert.deepEqual((await call('run',{sql:'SELECT id,qty FROM sales ORDER BY id'})).out.rows,[['001','3'],['002','4']]);
  assert.ok((await call('run',{sql:'DELETE FROM sales'})).error);

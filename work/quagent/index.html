@@ -1,164 +1,47 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>SQL Forge · 你的业务，你的工作台</title>
-    <link rel="stylesheet" href="css/forge.css" />
-  </head>
-  <body>
-    <header>
-      <a href="../../index.html#work">← Workshop</a
-      ><strong>SQL FORGE <small>02 / 工作台</small></strong
-      ><a href="practice.html">打开 24 题练习示例 ↗</a>
-    </header>
-    <main>
-      <section class="hero">
-        <div>
-          <p class="eyebrow">从一份数据，到一个可带走的分析项目</p>
-          <h1>你的业务，<em>你的工作台。</em></h1>
-          <p>
-            导入数据，说明口径，保存查询。把整个项目带走，在下一次分析时接着做。
-          </p>
-        </div>
-        <div class="hero-note">
-          <span>01 接入数据</span><span>02 确认含义</span
-          ><span>03 查询与复核</span><span>04 导出与复现</span>
-        </div>
-      </section>
-      <section class="sources card">
-        <div>
-          <b>从这里开始</b>
-          <p>示例可直接运行；自己的文件只在当前浏览器中处理。</p>
-        </div>
-        <button id="demo">体验备件业务</button
-        ><button id="delivery">加载外卖业务</button
-        ><label class="button"
-          >导入 SQLite / CSV<input
-            id="data-file"
-            type="file"
-            accept=".db,.sqlite,.sqlite3,.csv"
-            multiple
-            hidden /></label
-        ><label class="button"
-          >恢复项目<input id="project-file" type="file" accept=".json" hidden
-        /></label>
-      </section>
-      <p id="status" role="status" aria-live="polite">
-        选择示例，或导入自己的数据库。尚未加载数据。
-      </p>
-      <div class="layout">
-        <aside class="card">
-          <p class="eyebrow">DATA EXPLORER</p>
-          <h2>表与字段</h2>
-          <p class="muted">
-            点击表名预览前 20 行。结构自动读取，业务含义由你确认。
-          </p>
-          <div id="schema"><p class="empty">数据载入后显示表结构</p></div>
-        </aside>
-        <section class="card editor">
-          <div class="section-head">
-            <h2>SQL 工作区</h2>
-            <span class="pill">SQLite · 只读</span>
-          </div>
-          <label for="sql">查询语句</label
-          ><textarea
-            id="sql"
-            spellcheck="false"
-            placeholder="SELECT * FROM your_table LIMIT 20;"
-          ></textarea>
-          <div class="actions">
-            <button id="run" class="primary" disabled>运行查询</button
-            ><button id="plan" disabled>查看执行计划</button
-            ><button id="save" disabled>保存查询</button
-            ><button id="csv" disabled>导出结果 CSV</button>
-          </div>
-          <div id="result" class="result">
-            <p class="empty">
-              先选择一个示例，运行第一条查询。结果不会自动被当作正确答案。
-            </p>
-          </div>
-          <h3>已保存查询</h3>
-          <div id="queries"></div>
-          <details>
-            <summary>最近运行记录</summary>
-            <pre id="log">尚无记录</pre>
-          </details>
-        </section>
-        <aside class="card">
-          <p class="eyebrow">BUSINESS CONTEXT</p>
-          <h2>把口径写清楚</h2>
-          <label for="title">项目名称</label
-          ><input id="title" value="我的 SQL 项目" maxlength="120" /><label
-            for="notes"
-            >表粒度、关联键、指标和复核依据</label
-          ><textarea
-            id="notes"
-            placeholder="例如：一行一条采购订单明细；收货先按订单明细聚合再关联；欠交 = 订购 - 累计收货。"
-          ></textarea>
-          <p class="muted">
-            CSV 列先按 TEXT 导入，保留编号与前导零。计算前确认类型，必要时显式
-            CAST。多个 CSV 的文件名成为表名。
-          </p>
-          <button id="export" class="primary full" disabled>
-            导出完整项目
-          </button>
-          <p class="muted">
-            包含数据库、口径、当前 SQL
-            和已保存查询。刷新前请导出；浏览器关闭后不会自动保存。
-          </p>
-          <button id="context" disabled>导出 Agent 交接说明</button>
-        </aside>
-      </div>
-      <section class="card walkthrough">
-        <p class="eyebrow">BUILD → USE → REPLAY</p>
-        <h2>SQL Forge 怎样变成一个业务工作台？</h2>
-        <div class="steps">
-          <article>
-            <b>1. 准备数据</b>
-            <p>
-              一个 SQLite 文件，或多份 UTF-8
-              CSV。两种示例使用同一套导入和查询功能。
-            </p>
-          </article>
-          <article>
-            <b>2. 写下口径</b>
-            <p>
-              核对字段和表粒度，记录关联键。AI
-              可协助起草，但字段名不能证明业务含义。
-            </p>
-          </article>
-          <article>
-            <b>3. 验证一次</b>
-            <p>
-              备件示例预期：PO-100 欠交 40，PO-200 欠交 0，PO-300 欠交
-              50。两笔收货必须先汇总。
-            </p>
-          </article>
-          <article>
-            <b>4. 换个环境</b>
-            <p>
-              导出项目，在新窗口恢复并运行同一查询。数据、口径与查询一起迁移。
-            </p>
-          </article>
-        </div>
-        <div class="actions">
-          <a class="button" href="../../files/work/sqlf-workbench.zip" download
-            >下载同款工作台</a
-          ><a class="button" href="guide.html">使用与复现说明 ↗</a
-          ><a class="button" href="../../files/work/quagent-local.zip" download
-            >原 MCP 示例包</a
-          >
-        </div>
-        <p class="muted">
-          当前支持本地 SQLite / CSV；远程数据库、自动生成 SQL 和 Hive / Spark
-          适配尚未实现。导出项目包含原始数据，请按数据权限分享。
-        </p>
-      </section>
-    </main>
-    <footer>SQL FORGE · 让每一次分析都有来路。</footer>
-    <script src="vendor/fflate.min.js"></script>
-    <script src="js/forge-core.js"></script>
-    <script src="js/forge.js"></script>
-  </body>
-</html>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Forge · Agent-assisted SQL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="css/quagent.css"><link rel="stylesheet" href="css/forge.css?v=20261210-custom-batch-v17">
+</head>
+<body class="lab-page forge-page">
+<header class="lab-nav forge-nav"><a class="lab-back" href="../../index.html#work">Workshop</a><a class="lab-nav-title" href="index.html">SQL Forge</a><a class="lab-pdf" href="practice.html">SQL Practice</a></header>
+<main class="lab-main forge-main">
+<nav class="forge-stepper" aria-label="工作台步骤" hidden><span class="forge-step is-active" data-step-marker="data"><i>1</i>导入数据</span><span class="forge-step-line"></span><span class="forge-step" data-step-marker="context"><i>2</i>明确业务口径</span><span class="forge-step-line"></span><span class="forge-step" data-step-marker="agent"><i>3</i>连接 Agent</span><span class="forge-step-line"></span><span class="forge-step" data-step-marker="review"><i>4</i>检查并进入</span></nav>
+<section id="view-home" class="forge-view forge-home-view">
+<div class="forge-home-copy"><h1>Prepare business data<br><em>for AI-assisted SQL.</em></h1><p class="forge-lead">Describe the question you need to answer. Your agent will inspect the data and help you build the SQL to answer it.</p><div class="forge-home-actions"><button id="start-new" class="primary forge-cta forge-magnetic">Create a workspace</button><button id="restore-home" class="forge-secondary forge-magnetic">Open a saved project</button><input id="project-file" type="file" accept=".json" hidden></div></div>
+<a id="download-workbench" class="forge-home-art forge-download-card forge-magnetic" href="../../files/work/sqlf-workbench.zip" download aria-label="Download the SQL Forge project"><div class="forge-art-orbit orbit-one"></div><div class="forge-art-orbit orbit-two"></div><div class="forge-art-sheet"><span>BUSINESS DATA</span><b>orders.csv</b><i></i><i></i><i></i><div class="forge-art-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v15m0 0-6-6m6 6 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>SQL WORKSPACE</span><code>SELECT · JOIN · CHECK</code><span class="forge-download-prompt">CLICK TO DOWNLOAD</span></div><div class="forge-art-spark" aria-hidden="true">✳</div><span class="forge-download-hint" aria-hidden="true">SQL Forge · ZIP · 8 MB</span></a>
+<nav class="forge-home-links"><a class="forge-link-chip forge-magnetic" href="practice.html">Browse the 24 SQL exercises</a><a class="forge-link-chip forge-magnetic" href="guide.html">Read the project guide</a></nav>
+</section>
+<section id="view-setup" class="forge-view" hidden>
+<button id="back-home" class="forge-back" aria-label="返回首页"><span class="forge-back-glyph" aria-hidden="true"></span><span>首页</span></button><section class="forge-stage-intro"><h1>导入数据</h1></section>
+<button id="choose-source" class="forge-import-card" type="button" aria-haspopup="dialog" aria-label="导入数据"><span class="forge-import-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M24 31V8m0 0-8 8m8-8 8 8M8 29v10h32V29" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="forge-import-title">导入数据</span></button>
+<p id="setup-status" class="forge-inline-status" role="status" aria-live="polite"></p><div class="forge-setup-secondary"><button id="restore-setup" class="forge-text-button forge-cursor-help" aria-describedby="restore-tip">恢复已有项目</button><span id="restore-tip" class="forge-cursor-tip" role="tooltip">载入之前导出的项目，继续使用其中的数据、口径和查询</span></div>
+</section>
+<section id="view-context" class="forge-view" hidden>
+<button id="back-import" class="forge-back"><span class="forge-back-glyph" aria-hidden="true"></span><span>数据</span></button><section class="forge-stage-intro"><h1>明确业务口径</h1></section>
+<section class="forge-panel forge-schema-first"><p class="forge-eyebrow">已识别的数据表</p><div id="schema"><p class="forge-empty">导入数据后，这里会列出表与字段</p></div></section>
+<section class="forge-panel forge-questionnaire"><p class="forge-eyebrow">项目设置</p><label for="title">项目名称</label><input id="title" value="" placeholder="例如：备件订单管理" maxlength="120"><label for="business-question">你想回答什么问题？</label><textarea id="business-question" rows="2" placeholder="例如：哪些备件订单可能无法按时到货？"></textarea><label for="business-decision">答案将帮助你做什么决定？</label><input id="business-decision" placeholder="例如：安排催交优先级"><label for="business-scope">分析范围</label><input id="business-scope" placeholder="例如：未关闭订单，近 90 天"><label for="business-metrics">关注的指标与计算口径</label><textarea id="business-metrics" rows="2" placeholder="例如：欠交数量 = 订购数量 - 累计收货数量"></textarea><label for="business-grain">表粒度与关联规则</label><textarea id="business-grain" rows="2" placeholder="例如：收货表每行一次收货；按订单编号汇总后关联订单表"></textarea><textarea id="notes" hidden aria-hidden="true"></textarea><p id="context-status" class="forge-inline-status" role="status" aria-live="polite"></p><button id="to-agent" class="primary forge-cta">连接 Agent</button></section><section class="forge-panel forge-json-panel"><div class="forge-json-heading"><div><p class="forge-eyebrow">实时同步</p><h2>项目配置 JSON</h2></div><button id="copy-business-json" class="forge-secondary">复制 JSON</button></div><pre id="business-json-preview" aria-live="polite"></pre></section>
+</section>
+<section id="view-agent" class="forge-view" hidden>
+<button id="back-context" class="forge-back"><span class="forge-back-glyph" aria-hidden="true"></span><span>业务口径</span></button><section class="forge-stage-intro"><h1>连接 Agent</h1><p>Agent 会读取项目表单与分析指引，调用本地工具检查数据，再与 SQL 专家协作生成可复核的查询</p></section><section class="forge-panel forge-agent-api-settings"><div class="forge-api-panel-heading"><p class="forge-eyebrow">真实 API</p><h2>连接 Agent 服务</h2></div><div class="forge-api-controls"><label>API 格式<select id="api-provider" aria-label="API 格式"><option value="anthropic">Anthropic API</option><option value="openai">OpenAI API</option></select></label><label>API key<input id="api-key" type="password" autocomplete="off" placeholder="粘贴对应服务商的 API key"></label><label>模型名称<input id="api-model" value="claude-sonnet-4-20250514" placeholder="例如 claude-sonnet-4-20250514"></label><label>Base URL<input id="api-base-url" value="https://api.anthropic.com" placeholder="兼容供应商的 API 根地址"></label><button id="connect-api" class="primary">连接 API</button></div><p id="agent-api-status" role="status" aria-live="polite"><span id="agent-api-message">网页预览可模拟工具协作；真实 API 需运行下载包中的本地服务</span><a id="agent-local-guide" href="guide.html#local-agent-service">本地服务使用说明</a></p></section><div class="forge-agent-modebar"><button id="simulate-agent" class="primary">模拟 Agent 工具协作</button><button id="run-agent-api" class="forge-secondary" disabled>运行真实 Agent</button></div><div id="agent-tool-trace" class="forge-agent-tool-trace" hidden></div><details class="forge-manual-agent"><summary>手动复制方式</summary><div class="forge-agent-handoff"><div><i>01</i><span>复制项目上下文</span></div><div><i>02</i><span>粘贴到 Codex、Claude Code、DeepSeek Harness 或其他 Agent</span></div><div><i>03</i><span>把返回的 JSON 粘贴到这里</span></div><p>仅手动传递提示词和业务口径，不直接调用这些工具的 API</p></div><div class="forge-agent-grid"><section class="forge-panel"><p class="forge-eyebrow">项目上下文</p><h2>发给你的 Agent</h2><div id="agent-context-preview" class="forge-agent-preview"></div><div class="forge-actions"><button id="copy-agent-context" class="primary">复制给 Agent</button><button id="download-agent-context" class="forge-secondary">下载上下文</button></div><p id="agent-copy-status" class="forge-inline-status" role="status" aria-live="polite"></p></section><section class="forge-panel"><p class="forge-eyebrow">Agent 分析</p><h2>粘贴 Agent 返回的 JSON</h2><textarea id="agent-response" rows="10" placeholder='{"analysis":"...","suggestions":[{"question":"...","reason":"...","sql":"SELECT ..."}]}'></textarea><div class="forge-actions"><button id="parse-agent-response" class="primary">查看建议</button><button id="export-agent-analysis" class="forge-secondary" hidden>下载分析记录</button></div><p id="agent-response-status" class="forge-inline-status" role="status" aria-live="polite"></p></section></div></details><div id="agent-suggestions" class="forge-agent-suggestions"></div>
+</section>
+<section id="view-review" class="forge-view" hidden>
+<button id="back-agent" class="forge-back"><span class="forge-back-glyph" aria-hidden="true"></span><span>Agent 建议</span></button><section class="forge-stage-intro"><h1>检查分析结果</h1></section><div class="forge-review-grid"><section class="forge-panel"><p class="forge-eyebrow">数据表</p><h2>识别到的表与字段</h2><div id="review-schema"></div></section><section class="forge-panel"><p class="forge-eyebrow">项目口径</p><h2 id="review-title"></h2><div id="review-context" class="forge-review-context"></div></section><section class="forge-panel forge-review-query"><p class="forge-eyebrow">Agent 建议</p><h2 id="review-question"></h2><p id="review-reason" class="forge-help"></p><label for="review-sql-editor">建议 SQL</label><textarea id="review-sql-editor" rows="8"></textarea></section></div><label class="forge-confirm-label forge-review-confirm"><input id="review-confirm" type="checkbox">我已检查表结构、业务口径和 SQL</label><p id="review-status" class="forge-inline-status" role="status" aria-live="polite"></p><button id="enter-workbench" class="primary forge-cta" disabled>进入 SQL 工作台</button>
+</section>
+<section id="view-analysis" class="forge-view" hidden>
+<div class="forge-analysis-head"><div><button id="back-context-analysis" class="forge-back"><span class="forge-back-glyph" aria-hidden="true"></span><span>业务口径</span></button><h1 id="analysis-title">SQL 工作台</h1></div><div class="forge-analysis-actions"><button id="export" class="primary">导出完整项目</button><button id="new-project" class="forge-secondary">新建项目</button></div></div>
+<p id="status" role="status" aria-live="polite">尚未载入数据。</p><div class="forge-analysis-layout"><aside class="forge-panel forge-schema-panel"><p class="forge-eyebrow">数据来源</p><h2>表与字段</h2><div id="analysis-schema"></div></aside><section class="forge-panel forge-editor"><div class="forge-editor-head"><div><p class="forge-eyebrow">SQL 查询</p><h2>查询编辑器</h2></div><span class="forge-pill">SQLite · 只读</span></div><label for="sql">查询语句</label><textarea id="sql" spellcheck="false" placeholder="SELECT * FROM your_table LIMIT 20;"></textarea><div class="forge-actions"><button id="run" class="primary" disabled>运行查询</button><button id="plan" disabled>执行计划</button><button id="save" disabled>保存查询</button><button id="csv" disabled>导出结果 CSV</button></div><div id="result" class="forge-result"><p class="forge-empty">运行查询后，在这里检查结果。</p></div><h3>已保存查询</h3><div id="queries"></div><details><summary>运行记录</summary><pre id="log">暂无记录</pre></details></section><aside class="forge-panel forge-analysis-notes"><p class="forge-eyebrow">业务口径</p><h2>已确认的分析依据</h2><div id="notes-summary"></div><a href="guide.html">使用与复现说明</a><p class="forge-help">结果需要结合业务定义复核。工作台不会只凭“SQL 能运行”判断结论正确。</p></aside></div>
+</section>
+</main><footer class="forge-footer">SQL Forge · Agent-assisted SQL</footer>
+<dialog id="source-dialog" class="forge-source-dialog"><form method="dialog"><button class="forge-dialog-close" aria-label="关闭">×</button></form><h2>选择数据来源</h2><div class="forge-choice-grid"><section class="forge-choice-card"><h3>先使用示例数据看看</h3><button id="demo" class="forge-choice-link"><span>订单管理</span><span class="forge-choice-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><button id="delivery" class="forge-choice-link"><span>外卖业务</span><span class="forge-choice-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></section><section class="forge-choice-card forge-own-data-card"><h3>导入我自己的数据</h3><button id="own-data" class="primary forge-cta">选择本地文件<span class="forge-button-orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><button id="show-import-history" class="forge-text-button">查看历史导入记录</button></section></div></dialog>
+<dialog id="import-history-dialog" class="forge-consent-dialog"><form method="dialog"><button class="forge-dialog-close" aria-label="关闭">×</button></form><h2>历史导入记录</h2><div id="import-history-list" class="forge-import-history-list"></div><div class="forge-actions"><button id="clear-import-history" class="forge-secondary">清除记录</button><button class="primary forge-history-close">完成</button></div></dialog>
+<dialog id="agent-api-consent" class="forge-consent-dialog forge-api-confirm-dialog"><form method="dialog"><button class="forge-dialog-close" aria-label="关闭">×</button></form><h2>发送分析上下文</h2><div class="forge-consent-copy"><p id="agent-api-consent-provider"></p><p id="agent-api-consent-question" hidden></p><p>将发送项目问题、业务口径、表结构和 Agent 通过工具查询出的必要结果。数据库文件不会发送；单次工具结果最多 50 行，查询只允许读取。</p></div><div class="forge-actions"><button id="cancel-api-send" class="forge-secondary">返回</button><button id="confirm-api-send" class="primary">确认并分析</button></div></dialog>
+<dialog id="privacy-consent-dialog" class="forge-consent-dialog"><form method="dialog"><button class="forge-dialog-close" aria-label="关闭">×</button></form><h2>数据处理说明</h2><div class="forge-consent-copy"><p>SQLite 或 CSV 文件在当前浏览器标签页读取，不会自动上传到网站服务器。模拟模式只在本地运行，不会发送给 AI。</p><p>真实 API 模式会先把临时数据库副本发到本机 Python 服务执行工具查询；文件不写入磁盘，也不转发给模型。只有再次确认后，项目名称、业务口径、表结构和工具返回的必要结果才会发给模型，每次工具结果最多 50 行。MCP 模式下，Agent 客户端也可能把工具结果发给它配置的模型服务。</p><p>API key 只交给本机 SQL Forge 服务并保存在进程内存，不写入文件。浏览器关闭或刷新后需重新导入。导出的项目包含完整数据库副本，且未加密。</p><p>只导入你有权处理的数据。分享项目文件前，请确认接收方有权查看数据。</p></div><label class="forge-consent-check"><input id="privacy-ack" type="checkbox"><span>我已阅读并了解以上处理方式</span></label><button id="privacy-continue" class="primary forge-cta" disabled>继续选择文件</button></dialog>
+<dialog id="project-export-dialog" class="forge-consent-dialog"><form method="dialog"><button class="forge-dialog-close" aria-label="关闭">×</button></form><h2>项目已导出</h2><div class="forge-consent-copy"><p>文件中包含业务数据库、表结构、项目口径、Agent 分析记录和已保存查询。</p><p>在 SQL Forge 首页选择“Open a saved project”即可恢复；也可将该文件配置为 Codex、Claude Code 等 MCP 客户端的项目路径。项目包含完整数据库副本，文件未加密。</p></div><button class="primary forge-cta forge-export-close">完成</button></dialog>
+<input id="data-file" type="file" accept=".db,.sqlite,.sqlite3,.csv" multiple hidden><input id="project-file-dialog" type="file" accept=".json" hidden>
+<script src="vendor/fflate.min.js"></script><script src="js/forge-core.js?v=20261209-guided-agent-v6"></script><script src="js/forge.js?v=20261210-parallel-workers-v19"></script>
+</body></html>

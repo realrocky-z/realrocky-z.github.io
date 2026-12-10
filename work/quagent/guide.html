@@ -1,25 +1,25 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>SQLF 使用与复现</title><link rel="stylesheet" href="css/forge.css"><main><a href="index.html">← 返回工作台</a><article class="card"><pre style="font:16px/1.9 system-ui;white-space:pre-wrap"># SQL Forge 02 使用与复现
-本版把数据、业务说明和查询组成一个可导出的项目。浏览器工作台不自动生成 SQL；Agent 可使用导出的交接说明协助起草。
-
-## 三分钟演示
-1. 点击“体验备件业务”，运行预置查询。
-2. 核对三行欠交结果 40、0、50。总订购230，收货140，欠交90。
-3. 修改项目名称和口径，保存一条查询。
-4. 导出完整项目，在另一个窗口恢复并运行；结果应一致。
-5. 点击“加载外卖业务”，观察表结构、口径和 SQL 随场景变化。原24题在独立练习页。
-6. 下载同款工作台，解压后运行 python serve.py，访问终端显示的本地地址；无需安装第三方 Python 依赖。
-
-## 自定义数据
-支持一个 SQLite 文件，或多份 UTF-8 CSV，单次文件合计不超过30 MB。CSV 第一行是列名，文件名去掉扩展名是表名；重复表名、重复列名和错列会报错。CSV 保留为 TEXT，避免把001变成1。金额计算请明确 CAST；空字符串与 NULL 不等价。
-业务口径为可编辑文本：建议逐表写一行代表什么、关联键、指标公式、日期范围和核对依据。自动读到表结构不代表理解了业务。
-项目导出为 JSON，含数据库、当前SQL、保存查询与口径，最大恢复文件45 MB。数据保存在浏览器内存，刷新前导出。下载包是应用；项目文件是你的数据与配置，两者用途不同。
-
-## 执行和限制
-查询在 Worker 内执行，语句检查与 SQLite query_only 共同约束只读；单次返回最多1000行，超时终止线程。超时后重新加载数据或恢复项目，当前口径与SQL仍在界面。
-当前未提供远程数据库连接、结构化关系编辑器、类型推断、自动答案判定和持久化协作。CSV导出会给疑似电子表格公式加前导单引号，NULL导出为空，故结果CSV用于查看而非无损数据库备份。
-项目文件含原始数据；分享前检查数据权限。原MCP包保持独立，不宣称已随新业务自动配置。
-
-## 可复现的开发
-核心文件：forge.js 管理界面与任务；forge-worker.js 管理SQLite；forge-core.js 校验CSV和项目格式；guard.js 检查查询。
-下载包包含代码、示例、依赖许可证和测试；本版依赖已随包提供。测试使用 Node 的内置测试工具，命令见 tests/forge.test.cjs。
-</pre></article></main>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL Forge · 使用指南</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="css/quagent.css"><link rel="stylesheet" href="css/forge.css">
+</head>
+<body class="lab-page forge-page">
+<header class="lab-nav forge-nav"><a class="lab-back" href="index.html">SQL Forge</a><a class="lab-nav-title" href="index.html">使用指南</a><a class="lab-pdf" href="practice.html">SQL Practice</a></header>
+<main class="lab-main forge-main forge-guide">
+<section class="lab-hero"><h1>从业务目标开始，<em>让 Agent 协助分析。</em></h1><p class="forge-lead">描述你要做的决定。Agent 读取表结构、检查必要数据并协助生成可复核的 SQL。</p></section>
+<section><h2>启动本地应用</h2><ol><li>解压下载包并安装 Python 3.11 或更新版本。</li><li>在解压目录打开终端，运行 <code>python serve.py</code>。Windows 也可运行 <code>py serve.py</code>。</li><li>打开终端显示的本地网址，通常为 <code>http://127.0.0.1:8773/work/quagent/</code>。</li><li>选择“Create a workspace”，载入示例或本地 SQLite / CSV。</li></ol></section>
+<section><h2>本地模拟演示</h2><ol><li>展开数据表查看字段。</li><li>填写项目名称、业务问题、决策用途、分析范围、指标口径、表粒度和关联规则。</li><li>表单下方的独立 JSON 面板会实时更新项目配置。</li><li>进入“连接 Agent”，点击“模拟 Agent 工具协作”。页面会模拟业务分析 Agent 读取表单与结构，再由 SQL Analyst 在浏览器本地执行只读查询并检查结果。</li><li>查看工具调用记录和“猜你想查”，可勾选多条建议并行验证；最多同时运行 3 条，每条在独立的只读 SQLite Worker 中检查，并单独展示结果。也可点击“没有看到你想查询的内容？”填写自定义问题，让 Agent 按该问题生成查询建议。</li></ol><p>模拟模式不调用 AI 服务，也不向外部发送数据。输出由本地演示规则生成，不是真实模型推理。</p></section>
+<section id="local-agent-service"><h2>配置真实 API</h2><ol><li>解压下载包，在解压目录运行 <code>python serve.py</code>，再刷新 SQL Forge 页面。页面里的“本地服务使用说明”会定位到本节。</li><li>选择 Anthropic API 或 OpenAI API，填写 API key、模型 ID。Base URL 默认使用官方服务地址；使用兼容供应商时填写其 API 根地址。</li><li>点击“连接 API”。服务会在可用时读取供应商模型目录验证 key 和模型；有些兼容端点不提供模型目录，此时仍可连接，真实分析请求会返回端点错误。</li><li>连接完成后，运行真实 Agent。每次分析发送前确认发送范围。</li></ol><p>Anthropic API 使用 Messages 协议；OpenAI API 使用 Chat Completions 协议。兼容供应商必须实现所选协议及工具调用格式。</p><p>API key 只保存在本机 Python 服务进程内存，停止服务后清除。API 费用按供应商计费。真实分析会把项目口径、表结构和必要查询结果交给所选模型。</p></section>
+<section><h2>Agent 工具</h2><p>内置工具可读取项目表单、列出数据表、检查字段，并运行一条只读 SELECT/WITH 查询。共享工作流位于 <code>work/quagent/agent-skill.md</code>。页面 API 模式把工具调用授权给两段职责：业务分析 Agent 和 SQL Analyst；两段使用同一 API 服务，可读取同一项目与本地工具结果。</p><p>数据库查询最多返回 1,000 行到工作台，每条工具查询最多运行 5 秒。Agent 工具的每次结果限制为 50 行。</p></section>
+<section><h2>在 Codex、Claude Code 或 DeepSeek Harness 中使用 MCP</h2><ol><li>在 SQL 工作台导出当前项目。导出文件包含完整 SQLite 数据库副本，请保存在本机。</li><li>在对应 Agent 的 MCP 配置中添加 SQL Forge 的 stdio 服务，命令指向解压目录里的 <code>mcp_server.py</code>，并使用 <code>--project</code> 参数指向刚才导出的项目文件。</li><li>重启或刷新 Agent 客户端，然后让它使用 SQL Forge 的 project context、skill 和只读工具。</li></ol><pre>[mcp_servers.sql_forge]
+command = "python"
+args = ["C:/path/to/sqlf-update/mcp_server.py", "--project", "C:/path/to/sqlf-project.json"]</pre><p>上面的路径需要替换为你电脑上的绝对路径。Claude Code 可使用 <code>claude mcp add --transport stdio sql-forge -- python /path/to/mcp_server.py --project /path/to/sqlf-project.json</code>。DeepSeek Harness 等 MCP 客户端配置相同的 stdio 命令。MCP 让 Agent 在本地执行工具；Agent 返回的查询结果仍可能被它的模型服务接收。</p></section>
+<section><h2>手动复制方式</h2><p>Agent 页面保留了折叠的“手动复制方式”，可用于不支持 API 或 MCP 的文本 Agent。它只传递项目上下文和提示词，再由用户粘贴 JSON 回复；这种模式不会在分析期间调用 SQL 工具。</p></section>
+<section><h2>文件与数据</h2><p>SQLite 和 CSV 在当前浏览器标签页本地读取。刷新或关闭标签页后需要重新导入。导入历史只记录来源名称、时间、类型和表数，不保存文件副本或数据行。</p><p>导出的项目 JSON 包含完整数据库、业务口径、Agent 分析和已保存查询，未加密。分享前请检查权限。SQLite / CSV 导入合计上限为 30 MB，恢复项目上限为 45 MB。</p></section>
+<nav class="forge-how-links"><a href="index.html">返回 SQL Forge</a><a href="../../files/work/sqlf-workbench.zip" download>下载 SQL Forge</a><a href="practice.html">SQL Practice</a></nav>
+</main><footer class="forge-footer">SQL Forge · 使用指南</footer>
+</body></html>
