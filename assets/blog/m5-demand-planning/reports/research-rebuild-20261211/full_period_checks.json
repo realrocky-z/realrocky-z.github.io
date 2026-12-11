@@ -1,0 +1,24 @@
+{
+  "series": 30490,
+  "days": 1969,
+  "start": "2011-01-29",
+  "end": "2016-06-19",
+  "daily_records": 60034810,
+  "rolling28_records": 59211580,
+  "total_sales": 68156315,
+  "keyed_join": true,
+  "duplicate_series": 0,
+  "overlap_d1_d1913_equal": true,
+  "overlap_d1914_d1941_equal": true,
+  "source_files": [
+    "sales_train_evaluation.csv",
+    "sales_test_evaluation.csv"
+  ],
+  "overlap_checks": [
+    "sales_train_validation.csv via saved array",
+    "sales_test_validation.csv"
+  ],
+  "eda_scope": "all available dates including previously evaluated periods; descriptive retrospective analysis",
+  "price_first_record_diagnostic": true,
+  "forecasts_and_frozen_policy_modified": false
+}
