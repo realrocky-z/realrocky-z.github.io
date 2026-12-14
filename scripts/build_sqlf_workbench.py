@@ -13,10 +13,14 @@ def main():
                 entries[p.relative_to(ROOT).as_posix()] = p.read_bytes()
     for name in ['css/style.css', 'serve.py', 'mcp_server.py']:
         entries[name] = (ROOT / name).read_bytes()
-    entries['README.md'] = (ROOT / 'README.md').read_bytes()
+    entries['README.md'] = (ROOT / 'docs/sqlf/使用与复现.md').read_bytes()
     entries['index.html'] = b'<meta http-equiv="refresh" content="0;url=work/quagent/">'
-    name='work/quagent/index.html'
-    entries[name]=entries[name].decode('utf-8-sig').replace('../../files/work/sqlf-workbench.zip','https://realrocky-z.github.io/files/work/sqlf-workbench.zip').encode()
+    for page in ['index.html', 'guide.html', 'practice.html']:
+        key = 'work/quagent/' + page
+        html = entries[key].decode('utf-8-sig')
+        html = html.replace('../../index.html#work', 'index.html')
+        html = html.replace('../../files/work/', 'https://realrocky-z.github.io/files/work/')
+        entries[key] = ('\n'.join(line for line in html.splitlines() if 'fonts.googleapis.com' not in line) + '\n').encode()
     DEST.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(DEST, 'w', ZIP_DEFLATED) as z:
         for name, data in sorted(entries.items()):

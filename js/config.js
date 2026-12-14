@@ -87,11 +87,11 @@ var CONFIG = {
         // },
         {
             title: "SQL Forge (SQLF)",
-            desc:  "可导入 SQLite / CSV 的浏览器分析工作台：读取表结构、记录业务口径、保存查询并导出恢复完整项目。包含外卖与备件两个示例，原 24 题练习台独立保留。",
+            desc:  "导入 SQLite / CSV，明确业务口径，生成并核对 SQL。工作区保存查询、运行记录和评分，下载包支持 MCP 接入。",
             tags:  ["SQL", "SQLite", "MCP"],
             image: "assets/work-quagent-logo.svg",
             lab:   "work/quagent/index.html",
-            link:  "files/work/quagent-onepage.pdf"
+            link:  "files/work/sqlf-workbench.zip"
         }
         // Subsidy Abuse Analysis — Method Demo 已撤下展示入口，保留原文件。
     ],

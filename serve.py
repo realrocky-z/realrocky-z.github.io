@@ -52,6 +52,7 @@ def validate_base_url(value):
 
 TOOLS = [
     {"type": "function", "function": {"name": "get_project_context", "description": "Read the project name and user-entered business goals, scope, metrics, and relationship rules.", "parameters": {"type": "object", "properties": {}, "additionalProperties": False}}},
+    {"type": "function", "function": {"name": "get_feedback", "description": "Read recent user ratings, notes, and SQL from recorded tasks. Prefer high-star examples; explain changes for low-star ones.", "parameters": {"type": "object", "properties": {}, "additionalProperties": False}}},
     {"type": "function", "function": {"name": "list_tables", "description": "List tables in the imported SQLite database.", "parameters": {"type": "object", "properties": {}, "additionalProperties": False}}},
     {"type": "function", "function": {"name": "describe_table", "description": "Inspect columns and types for one table.", "parameters": {"type": "object", "properties": {"table": {"type": "string"}}, "required": ["table"], "additionalProperties": False}}},
     {"type": "function", "function": {"name": "run_readonly_sql", "description": "Run one read-only SELECT or WITH query against the local database. At most 50 rows are returned to the model for analysis.", "parameters": {"type": "object", "properties": {"sql": {"type": "string"}, "purpose": {"type": "string"}}, "required": ["sql", "purpose"], "additionalProperties": False}}},
@@ -65,6 +66,8 @@ def quote_identifier(value):
 def run_tool(name, args, conn, project):
     if name == "get_project_context":
         return project
+    if name == "get_feedback":
+        return {"feedback": project.get("tasks", project.get("feedback", []))[-5:]}
     if name == "list_tables":
         rows = conn.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").fetchall()
         return {"tables": [r[0] for r in rows]}

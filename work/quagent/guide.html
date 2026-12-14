@@ -10,16 +10,10 @@
 <body class="lab-page forge-page">
 <header class="lab-nav forge-nav"><a class="lab-back" href="index.html">SQL Forge</a><a class="lab-nav-title" href="index.html">使用指南</a><a class="lab-pdf" href="practice.html">SQL Practice</a></header>
 <main class="lab-main forge-main forge-guide">
-<section class="lab-hero"><h1>从业务目标开始，<em>让 Agent 协助分析。</em></h1><p class="forge-lead">描述你要做的决定。Agent 读取表结构、检查必要数据并协助生成可复核的 SQL。</p></section>
-<section><h2>启动本地应用</h2><ol><li>解压下载包并安装 Python 3.11 或更新版本。</li><li>在解压目录打开终端，运行 <code>python serve.py</code>。Windows 也可运行 <code>py serve.py</code>。</li><li>打开终端显示的本地网址，通常为 <code>http://127.0.0.1:8773/work/quagent/</code>。</li><li>选择“Create a workspace”，载入示例或本地 SQLite / CSV。</li></ol></section>
-<section><h2>本地模拟演示</h2><ol><li>展开数据表查看字段。</li><li>填写项目名称、业务问题、决策用途、分析范围、指标口径、表粒度和关联规则。</li><li>表单下方的独立 JSON 面板会实时更新项目配置。</li><li>进入“连接 Agent”，点击“模拟 Agent 工具协作”。页面会模拟业务分析 Agent 读取表单与结构，再由 SQL Analyst 在浏览器本地执行只读查询并检查结果。</li><li>查看工具调用记录和“猜你想查”，可勾选多条建议并行验证；最多同时运行 3 条，每条在独立的只读 SQLite Worker 中检查，并单独展示结果。也可点击“没有看到你想查询的内容？”填写自定义问题，让 Agent 按该问题生成查询建议。</li></ol><p>模拟模式不调用 AI 服务，也不向外部发送数据。输出由本地演示规则生成，不是真实模型推理。</p></section>
-<section id="local-agent-service"><h2>配置真实 API</h2><ol><li>解压下载包，在解压目录运行 <code>python serve.py</code>，再刷新 SQL Forge 页面。页面里的“本地服务使用说明”会定位到本节。</li><li>选择 Anthropic API 或 OpenAI API，填写 API key、模型 ID。Base URL 默认使用官方服务地址；使用兼容供应商时填写其 API 根地址。</li><li>点击“连接 API”。服务会在可用时读取供应商模型目录验证 key 和模型；有些兼容端点不提供模型目录，此时仍可连接，真实分析请求会返回端点错误。</li><li>连接完成后，运行真实 Agent。每次分析发送前确认发送范围。</li></ol><p>Anthropic API 使用 Messages 协议；OpenAI API 使用 Chat Completions 协议。兼容供应商必须实现所选协议及工具调用格式。</p><p>API key 只保存在本机 Python 服务进程内存，停止服务后清除。API 费用按供应商计费。真实分析会把项目口径、表结构和必要查询结果交给所选模型。</p></section>
-<section><h2>Agent 工具</h2><p>内置工具可读取项目表单、列出数据表、检查字段，并运行一条只读 SELECT/WITH 查询。共享工作流位于 <code>work/quagent/agent-skill.md</code>。页面 API 模式把工具调用授权给两段职责：业务分析 Agent 和 SQL Analyst；两段使用同一 API 服务，可读取同一项目与本地工具结果。</p><p>数据库查询最多返回 1,000 行到工作台，每条工具查询最多运行 5 秒。Agent 工具的每次结果限制为 50 行。</p></section>
-<section><h2>在 Codex、Claude Code 或 DeepSeek Harness 中使用 MCP</h2><ol><li>在 SQL 工作台导出当前项目。导出文件包含完整 SQLite 数据库副本，请保存在本机。</li><li>在对应 Agent 的 MCP 配置中添加 SQL Forge 的 stdio 服务，命令指向解压目录里的 <code>mcp_server.py</code>，并使用 <code>--project</code> 参数指向刚才导出的项目文件。</li><li>重启或刷新 Agent 客户端，然后让它使用 SQL Forge 的 project context、skill 和只读工具。</li></ol><pre>[mcp_servers.sql_forge]
-command = "python"
-args = ["C:/path/to/sqlf-update/mcp_server.py", "--project", "C:/path/to/sqlf-project.json"]</pre><p>上面的路径需要替换为你电脑上的绝对路径。Claude Code 可使用 <code>claude mcp add --transport stdio sql-forge -- python /path/to/mcp_server.py --project /path/to/sqlf-project.json</code>。DeepSeek Harness 等 MCP 客户端配置相同的 stdio 命令。MCP 让 Agent 在本地执行工具；Agent 返回的查询结果仍可能被它的模型服务接收。</p></section>
-<section><h2>手动复制方式</h2><p>Agent 页面保留了折叠的“手动复制方式”，可用于不支持 API 或 MCP 的文本 Agent。它只传递项目上下文和提示词，再由用户粘贴 JSON 回复；这种模式不会在分析期间调用 SQL 工具。</p></section>
-<section><h2>文件与数据</h2><p>SQLite 和 CSV 在当前浏览器标签页本地读取。刷新或关闭标签页后需要重新导入。导入历史只记录来源名称、时间、类型和表数，不保存文件副本或数据行。</p><p>导出的项目 JSON 包含完整数据库、业务口径、Agent 分析和已保存查询，未加密。分享前请检查权限。SQLite / CSV 导入合计上限为 30 MB，恢复项目上限为 45 MB。</p></section>
-<nav class="forge-how-links"><a href="index.html">返回 SQL Forge</a><a href="../../files/work/sqlf-workbench.zip" download>下载 SQL Forge</a><a href="practice.html">SQL Practice</a></nav>
-</main><footer class="forge-footer">SQL Forge · 使用指南</footer>
-</body></html>
+<section class="lab-hero"><h1>第一次使用，<em>先试备件示例</em></h1><p class="forge-lead">从一张订单开始，检查已收数量和未收数量能否对上。整个示例可以离线完成。</p></section>
+<section><h2>1　导入数据</h2><p>新建工作区，选择备件示例。使用自己的数据时可导入 SQLite 或 CSV。CSV 字段按文本读取，计算金额或数量前先核对空值、单位和数值转换。</p></section>
+<section><h2>2　明确业务口径</h2><p>填写项目名和业务问题，检查每张表一行代表什么。例如一笔订单可分多次到货，先按订单汇总收货量，再关联订单。用模型起草时，回答待确认问题并确认口径。</p></section>
+<section><h2>3　生成并检查</h2><p>初次体验可选模拟生成，也可以手写 SQL。核对建议里的字段、关联条件和筛选范围，勾选确认后进入工作台。模拟建议来自预设规则。</p></section>
+<section><h2>4　运行与评分</h2><p>运行查询，挑一笔订单手算核对。记录任务时给出星级和具体理由，例如“遗漏零收货订单，需保留全部采购单”。勾选附带评分后，下一次模型生成会参考当前工作区最近 5 条评价，包括问题、SQL、星级、标签和备注。评分只影响上下文，效果需用相同问题和已知答案复测。</p></section>
+<section id="local-agent-service"><h2>模型与外部 Agent</h2><p>在设置中选择协议，填写可信服务地址、模型 ID 和 Key。检查模型列表后，再用示例实际生成。浏览器直连要求服务商允许跨域请求。起草会发送任务和表结构，生成还会发业务口径和评分记录。Key 在刷新后清除。</p><p>下载解压后，使用 Python 3.11+ 运行 <code>python serve.py</code> 并打开终端显示的地址。接入支持本地 MCP stdio 的客户端时，导出完整项目，按包内 README 配置。更新评分后重新导出并重启 MCP。其他客户端可复制分析上下文并粘贴 JSON 回复。</p></section>
+<section><h2>保存与迁移</h2><p>工作区和运行记录保存在当前浏览器，文件数据库使用 IndexedDB。更换浏览器、网址或清理站点数据前，导出完整项目 JSON。它包含未加密的数据库和最近 50 条任务，工作区记录导出仅供查阅。结果表可单独导出 CSV 或批量下载 ZIP。</p><a href="index.html">返回 SQL Forge</a></section></main></body></html>

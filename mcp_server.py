@@ -1,4 +1,8 @@
-"""Expose a saved SQL Forge project through the MCP stdio transport (stdlib only)."""
+"""Expose a saved SQL Forge project through the MCP stdio transport (stdlib only).
+
+与页面同一套口径契约：项目 JSON 里的 brief 会原样带给 Agent，
+包含五栏字段、证据和「仍需用户输入」的问题。
+"""
 import argparse
 import base64
 import json
@@ -22,9 +26,17 @@ def make_server(project_file):
     connection = sqlite3.connect(":memory:")
     connection.deserialize(database)
     connection.execute("PRAGMA query_only=ON")
+    tasks = project.get("tasks") or []
+    rated = [
+        task for task in tasks
+        if isinstance(task, dict) and isinstance(task.get("rating"), dict)
+        and task["rating"].get("stars") in range(1, 6)
+    ]
     context = {
         "project_name": project.get("title", ""),
         "business": project.get("business", {}),
+        "brief": project.get("brief"),
+        "tasks": rated[-5:],
         "tables": [
             {"name": row[0], "columns": [c[1] for c in connection.execute("PRAGMA table_info(\"" + row[0].replace('"', '""') + "\")").fetchall()]}
             for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
@@ -45,13 +57,13 @@ def handle(message, connection, context, project_file):
     if method == "notifications/initialized":
         return None
     if method == "initialize":
-        return {"jsonrpc": "2.0", "id": request_id, "result": {"protocolVersion": params.get("protocolVersion", "2025-03-26"), "capabilities": {"tools": {"listChanged": False}, "resources": {}, "prompts": {}}, "serverInfo": {"name": "sql-forge", "version": "1.0.0"}}}
+        return {"jsonrpc": "2.0", "id": request_id, "result": {"protocolVersion": params.get("protocolVersion", "2025-03-26"), "capabilities": {"tools": {"listChanged": False}, "resources": {}, "prompts": {}}, "serverInfo": {"name": "sql-forge", "version": "1.1.0"}}}
     if method == "ping":
         return {"jsonrpc": "2.0", "id": request_id, "result": {}}
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": request_id, "result": {"tools": mcp_tools()}}
     if method == "resources/list":
-        return {"jsonrpc": "2.0", "id": request_id, "result": {"resources": [{"uri": "sqlforge://project/context", "name": "SQL Forge project context", "mimeType": "application/json", "description": "Project form and observed SQLite schema; no database rows."}, {"uri": "sqlforge://project/skill", "name": "SQL Forge analysis skill", "mimeType": "text/markdown", "description": "Business-analysis workflow and SQL constraints."}]}}
+        return {"jsonrpc": "2.0", "id": request_id, "result": {"resources": [{"uri": "sqlforge://project/context", "name": "SQL Forge project context", "mimeType": "application/json", "description": "Project form, business brief with evidence and open questions, and the observed SQLite schema; no rows."}, {"uri": "sqlforge://project/skill", "name": "SQL Forge analysis skill", "mimeType": "text/markdown", "description": "Business-analysis workflow, evidence rules, and SQL constraints."}]}}
     if method == "resources/read":
         uri = params.get("uri", "")
         if uri == "sqlforge://project/context":
@@ -64,7 +76,7 @@ def handle(message, connection, context, project_file):
             return {"jsonrpc": "2.0", "id": request_id, "error": {"code": -32602, "message": "Unknown resource"}}
         return {"jsonrpc": "2.0", "id": request_id, "result": {"contents": [{"uri": uri, "mimeType": mime, "text": text}]}}
     if method == "prompts/list":
-        return {"jsonrpc": "2.0", "id": request_id, "result": {"prompts": [{"name": "analyze_business_question", "description": "Inspect project context and use SQL Forge tools to prepare verified read-only SQL suggestions."}]}}
+        return {"jsonrpc": "2.0", "id": request_id, "result": {"prompts": [{"name": "analyze_business_question", "description": "Inspect project context and brief, ask the user for open decisions, then prepare verified read-only SQL suggestions."}]}}
     if method == "prompts/get":
         if params.get("name") != "analyze_business_question":
             return {"jsonrpc": "2.0", "id": request_id, "error": {"code": -32602, "message": "Unknown prompt"}}
@@ -84,6 +96,9 @@ def handle(message, connection, context, project_file):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stdin.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Expose a SQL Forge saved project as MCP tools over stdio")
     parser.add_argument("--project", required=True, help="Path to an exported SQL Forge project JSON file")
     args = parser.parse_args()
