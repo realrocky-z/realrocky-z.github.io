@@ -34,6 +34,9 @@ The brief is a draft the user has signed, not a model output. Treat it as the bu
 5. Separate facts returned by SQL from assumptions supplied by the user. Ask for clarification when a metric, date boundary, status meaning, or join rule is missing.
 6. Return three prioritized questions with a short decision reason and one verified SELECT/WITH query each. Keep the SQL readable and use only observed table and column names.
 
+## Interpreting query results
+When asked to interpret results, use the original business question and confirmed brief as the objective. Call get_project_context if the objective is unclear. Use run_readonly_sql for the current query when results are not present in the conversation. Explain observed values and row counts, then state limits and next checks. Do not infer causality or impact from a query result alone.
+
 ## Data handling
 The database stays on the user's local machine. In live API mode, tool results requested by the Agent are sent to the configured model provider for analysis. Use the smallest result set that answers the question. The application caps each tool result at 50 rows and rejects write statements.
 

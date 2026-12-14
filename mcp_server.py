@@ -57,7 +57,7 @@ def handle(message, connection, context, project_file):
     if method == "notifications/initialized":
         return None
     if method == "initialize":
-        return {"jsonrpc": "2.0", "id": request_id, "result": {"protocolVersion": params.get("protocolVersion", "2025-03-26"), "capabilities": {"tools": {"listChanged": False}, "resources": {}, "prompts": {}}, "serverInfo": {"name": "sql-forge", "version": "1.1.0"}}}
+        return {"jsonrpc": "2.0", "id": request_id, "result": {"protocolVersion": params.get("protocolVersion", "2025-03-26"), "capabilities": {"tools": {"listChanged": False}, "resources": {"listChanged": False}, "prompts": {"listChanged": False}}, "serverInfo": {"name": "sql-forge", "version": "2.0.2"}}}
     if method == "ping":
         return {"jsonrpc": "2.0", "id": request_id, "result": {}}
     if method == "tools/list":
@@ -76,12 +76,22 @@ def handle(message, connection, context, project_file):
             return {"jsonrpc": "2.0", "id": request_id, "error": {"code": -32602, "message": "Unknown resource"}}
         return {"jsonrpc": "2.0", "id": request_id, "result": {"contents": [{"uri": uri, "mimeType": mime, "text": text}]}}
     if method == "prompts/list":
-        return {"jsonrpc": "2.0", "id": request_id, "result": {"prompts": [{"name": "analyze_business_question", "description": "Inspect project context and brief, ask the user for open decisions, then prepare verified read-only SQL suggestions."}]}}
+        return {"jsonrpc": "2.0", "id": request_id, "result": {"prompts": [
+            {"name": "analyze_business_question", "description": "Inspect project context and brief, ask the user for open decisions, then prepare verified read-only SQL suggestions."},
+            {"name": "interpret_query_results", "description": "Use the original business goal and project brief to explain SQL results, distinguishing observed facts from limits and assumptions."},
+        ]}}
     if method == "prompts/get":
-        if params.get("name") != "analyze_business_question":
+        name = params.get("name")
+        if name not in {"analyze_business_question", "interpret_query_results"}:
             return {"jsonrpc": "2.0", "id": request_id, "error": {"code": -32602, "message": "Unknown prompt"}}
         skill = (Path(__file__).parent / "work/quagent/agent-skill.md").read_text(encoding="utf-8")
-        return {"jsonrpc": "2.0", "id": request_id, "result": {"description": "SQL Forge business-analysis workflow", "messages": [{"role": "user", "content": {"type": "text", "text": skill + "\n\nProject context:\n" + json.dumps(context, ensure_ascii=False, indent=2) + "\n\nUse the SQL Forge tools to inspect the project and verify your suggestions."}}]}}
+        if name == "interpret_query_results":
+            instruction = "Use the original business question, decision, scope, metric definitions, grain, and open questions in the saved project context. Run the current or explicitly supplied read-only SQL query with run_readonly_sql if results are not already available in this conversation. Explain what the returned rows directly show, cite field names and values, state the returned row count and limitations, and say what the result cannot establish. Do not invent comparisons, causal effects, or business impact."
+            description = "Interpret SQL query results against the user's original business goal."
+        else:
+            instruction = "Use the SQL Forge tools to inspect the project and verify your suggestions."
+            description = "SQL Forge business-analysis workflow"
+        return {"jsonrpc": "2.0", "id": request_id, "result": {"description": description, "messages": [{"role": "user", "content": {"type": "text", "text": skill + "\n\nProject context:\n" + json.dumps(context, ensure_ascii=False, indent=2) + "\n\n" + instruction}}]}}
     if method == "tools/call":
         name = params.get("name", "")
         args = params.get("arguments", {}) or {}

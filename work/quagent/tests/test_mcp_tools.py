@@ -60,6 +60,21 @@ class AgentToolTests(unittest.TestCase):
             finally:
                 connection.close()
 
+    def test_interpret_results_prompt_is_discoverable_and_uses_original_goal(self):
+        initialized = mcp_server.handle({"id": 1, "method": "initialize", "params": {}}, self.connection, self.project, "")
+        self.assertTrue(initialized["result"]["capabilities"]["prompts"])
+        prompts = mcp_server.handle({"id": 2, "method": "prompts/list"}, self.connection, self.project, "")
+        names = {prompt["name"] for prompt in prompts["result"]["prompts"]}
+        self.assertIn("interpret_query_results", names)
+        result = mcp_server.handle(
+            {"id": 3, "method": "prompts/get", "params": {"name": "interpret_query_results"}},
+            self.connection, self.project, "",
+        )
+        text = result["result"]["messages"][0]["content"]["text"]
+        self.assertIn("检查订单", text)
+        self.assertIn("run_readonly_sql", text)
+        self.assertIn("business impact", text)
+
     def test_custom_base_urls_support_both_protocol_shapes(self):
         self.assertEqual(serve.provider_urls("anthropic", "https://api.anthropic.com"), ("https://api.anthropic.com/v1/messages", "https://api.anthropic.com/v1/models"))
         self.assertEqual(serve.provider_urls("openai", "https://gateway.example/v1/"), ("https://gateway.example/v1/chat/completions", "https://gateway.example/v1/models"))

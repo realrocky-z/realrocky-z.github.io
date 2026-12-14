@@ -11,6 +11,7 @@ let worker,
 let lastExport = null;
 let currentStage = "home";
 let agentResult = null;
+let latestInterpretation = "";
 let selectedSuggestion = null;
 let localAgentService = false;
 let agentApiAvailable = false;
@@ -273,6 +274,8 @@ function controls() {
   for (const id of ["run", "plan", "save", "export", "task-open", "add-tables"])
     $(id).disabled = busy || !schema.length;
   $("csv").disabled = busy || !last;
+  $("interpret-results").disabled = busy || !last;
+  $("export-result-interpretation").disabled = busy || !latestInterpretation;
   $("export-all-results").disabled = busy || !queries.length;
 }
 function triggerDownload(url, name) {
@@ -579,6 +582,14 @@ async function open(args, meta) {
   logs = [];
   $("log").textContent = "尚无记录";
   $("result").textContent = "运行查询后，在这里检查结果。";
+  latestInterpretation = meta.resultInterpretation || "";
+  $("result-interpretation").hidden = !latestInterpretation;
+  $("result-interpretation").replaceChildren();
+  if (latestInterpretation) {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = latestInterpretation;
+    $("result-interpretation").append(paragraph);
+  }
   renderSchema();
   renderSchema("analysis-schema");
   renderSchema("review-schema");
@@ -603,6 +614,11 @@ async function open(args, meta) {
 }
 async function run(cmd = "run") {
   const sql = $("sql").value;
+  latestInterpretation = "";
+  $("result-interpretation").hidden = true;
+  $("result-interpretation").replaceChildren();
+  $("interpret-results").textContent = "解读一下";
+  $("export-result-interpretation").disabled = true;
   try {
     const r = await rpc(cmd, { sql });
     last = cmd === "run" ? r : null;
@@ -1357,7 +1373,7 @@ $("enter-workbench").onclick = () => {
 };
 $("export-agent-analysis").onclick = () => {
   if (!agentResult) return;
-  const report = ["SQL Forge · Agent 分析记录", "项目：" + $("title").value.trim(), "\n业务口径：\n" + businessNotes(), "\nAgent 分析：\n" + agentResult.analysis, "\n猜你想查：\n" + agentResult.suggestions.map((x, i) => `${i + 1}. ${x.question}\n${x.reason}\n${x.sql}`).join("\n\n")].join("\n");
+  const report = ["SQL Forge · Agent 分析记录", "项目：" + $("title").value.trim(), "\n业务口径：\n" + businessNotes(), "\nAgent 分析：\n" + agentResult.analysis, "\n猜你想查：\n" + agentResult.suggestions.map((x, i) => (i + 1) + ". " + x.question + "\n" + x.reason + "\n" + x.sql).join("\n\n"), latestInterpretation ? "\n查询结果解读：\n" + latestInterpretation : ""].join("\n");
   download("sqlf-agent-analysis.txt", report, "text/plain");
 };
 $("new-project").onclick = () => {
@@ -1463,6 +1479,7 @@ $("export").onclick = () =>
       brief: briefDraft,
       sql: $("sql").value,
       queries,
+      resultInterpretation: latestInterpretation,
       tasks: activeWorkspace && Array.isArray(activeWorkspace.tasks) ? activeWorkspace.tasks.slice(-50) : [],
       database: btoa(raw),
     });
@@ -1478,6 +1495,81 @@ document.querySelector(".forge-export-close").addEventListener("click", () => {
 $("export-again").onclick = () => {
   if (!lastExport) return;
   triggerDownload(lastExport.url, lastExport.name);
+};
+$("interpret-results").onclick = async () => {
+  if (!last) return;
+  if (!modelSettings.key) {
+    setStatus("请先在设置中配置模型，再解读查询结果。");
+    $("open-settings").click();
+    return;
+  }
+  const goal = briefDraft?.task?.trim() || readBusiness()["业务问题"];
+  if (!goal) {
+    setStatus("请先补充最初的业务问题，再解读查询结果。");
+    goTo("context");
+    return;
+  }
+  const workspaceId = activeWorkspace?.id;
+  const button = $("interpret-results");
+  const panel = $("result-interpretation");
+  const sample = { columns: last.columns, rows: last.rows.slice(0, 50), returned_rows: last.rows.length, truncated: Boolean(last.truncated) };
+  const prompt = [
+    "你是业务分析助手。请依据用户最初提出的问题，解读这次 SQL 查询的结果。",
+    "先说明结果直接支持什么结论，再用结果中的字段和值给出关键发现。明确样本范围、行数和截断情况。",
+    "只把结果中可观察到的内容写成事实。避免因果推断。数据不足、口径限制或无法回答目标时，明确指出并给出下一步核验建议。",
+    "用中文简洁回答，不要编造统计量、基准、趋势或业务影响。",
+    "项目：" + $("title").value.trim(),
+    "用户最初的问题：" + goal,
+    "已确认业务口径：\n" + businessNotes(),
+    "当前查询问题：" + ($("review-question").textContent.trim() || goal),
+    "SQL：\n" + $("sql").value.trim(),
+    "查询执行状态：返回 " + sample.returned_rows + " 行" + (sample.truncated ? "，Worker 结果已截断" : "") + "。本次最多提供前 50 行。",
+    "实际查询结果 JSON：\n" + JSON.stringify(sample, null, 2),
+  ].join("\n\n");
+  button.disabled = true;
+  button.textContent = "正在解读…";
+  panel.hidden = false;
+  panel.replaceChildren();
+  const status = document.createElement("p");
+  status.textContent = "正在向已配置的模型发送目标、口径、SQL 和结果样本。";
+  panel.append(status);
+  try {
+    const answer = await callModel(prompt, 1800);
+    if (workspaceId !== activeWorkspace?.id) throw Error("工作区已切换，请回到原项目重新解读。");
+    latestInterpretation = answer.trim();
+    $("export-result-interpretation").disabled = !latestInterpretation;
+    panel.replaceChildren();
+    const paragraph = document.createElement("p");
+    paragraph.textContent = latestInterpretation;
+    panel.append(paragraph);
+    $("export-agent-analysis").hidden = !agentResult;
+    captureProject();
+    setStatus("结果解读已生成。请结合业务口径复核。");
+  } catch (error) {
+    status.textContent = "解读失败：" + error.message;
+    setStatus(status.textContent);
+  } finally {
+    button.disabled = !last;
+    button.textContent = "解读一下";
+  }
+};
+$("export-result-interpretation").onclick = () => {
+  if (!latestInterpretation) return;
+  const goal = briefDraft?.task?.trim() || readBusiness()["业务问题"];
+  const text = [
+    "SQL Forge · 查询结果解读",
+    "项目：" + $("title").value.trim(),
+    "最初目标：" + (goal || "未填写"),
+    "业务口径：",
+    businessNotes(),
+    "查询问题：" + ($("review-question").textContent.trim() || goal || "手写查询"),
+    "SQL：",
+    $("sql").value.trim(),
+    "模型解读：",
+    latestInterpretation,
+    "请结合原始数据和业务定义复核解读。",
+  ].join("\n\n");
+  download("sqlf-result-interpretation.txt", text, "text/plain");
 };
 $("csv").onclick = () => {
   if (!last) return;
@@ -1766,6 +1858,7 @@ function captureProject(force = false) {
     sql: $("sql").value,
     brief: briefDraft,
     queries: queries.slice(),
+    resultInterpretation: latestInterpretation,
   };
   if (!force && !project.title) return;
   activeWorkspace.project = project;
@@ -1849,6 +1942,15 @@ function restoreProject(ws) {
   if (p.business) for (const [fieldId, label] of businessFields) $(fieldId).value = p.business[label] || "";
   syncBusinessNotes();
   restoreBrief(p.brief);
+  latestInterpretation = p.resultInterpretation || "";
+  $("export-result-interpretation").disabled = !latestInterpretation;
+  if (latestInterpretation) {
+    $("result-interpretation").hidden = false;
+    $("export-result-interpretation").disabled = false;
+    const paragraph = document.createElement("p");
+    paragraph.textContent = latestInterpretation;
+    $("result-interpretation").replaceChildren(paragraph);
+  }
   if (p.sql) $("sql").value = p.sql;
   $("analysis-title").textContent = p.title || ws.name;
   $("notes-summary").textContent = businessNotes();
