@@ -90,6 +90,7 @@ var CONFIG = {
             desc:  "导入 SQLite / CSV，明确业务口径，生成并核对 SQL。工作区保存查询、运行记录和评分，下载包支持 MCP 接入。",
             tags:  ["SQL", "SQLite", "MCP"],
             image: "assets/work-quagent-logo.svg",
+            pdf:   "files/work/quagent-onepage.pdf",
             lab:   "work/quagent/index.html",
             link:  "files/work/sqlf-workbench.zip"
         }

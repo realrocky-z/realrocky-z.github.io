@@ -240,8 +240,14 @@ function renderWorkCards(items) {
         } else if (item.link) {
             actions += '<a class="btn-download btn-view" href="' + escapeAttr(item.link) + '" target="_blank" rel="noopener">Open project</a>';
         }
+        if (item.pdf) {
+            actions += '<a class="card-secondary" href="' + escapeAttr(item.pdf) + '" target="_blank" rel="noopener" type="application/pdf">Preview One-page PDF</a>';
+        }
         if (item.link && item.lab) {
-            actions += '<a class="card-secondary" href="' + escapeAttr(item.link) + '" target="_blank" rel="noopener">One-page PDF</a>';
+            var isZip = /\.zip(?:[?#]|$)/i.test(item.link);
+            actions += isZip
+                ? '<a class="card-secondary" href="' + escapeAttr(item.link) + '" download>Download ZIP</a>'
+                : '<a class="card-secondary" href="' + escapeAttr(item.link) + '" target="_blank" rel="noopener">Project overview</a>';
         }
         return '<article class="work-item">'
             + '<div class="work-icon"><img src="' + escapeAttr(item.image) + '" alt="" loading="lazy"></div>'
@@ -266,8 +272,11 @@ function renderCards(items) {
         if (item.lab) {
             action = '<div class="card-actions">'
                    + '<a class="btn-download btn-view" href="' + escapeAttr(item.lab) + '">Try the demo</a>'
+                   + (item.pdf
+                        ? '<a class="card-secondary" href="' + escapeAttr(item.pdf) + '" target="_blank" rel="noopener" type="application/pdf">Preview One-page PDF</a>'
+                        : '')
                    + (item.link
-                        ? '<a class="card-secondary" href="' + escapeAttr(item.link) + '" target="_blank" rel="noopener">One-page PDF</a>'
+                        ? '<a class="card-secondary" href="' + escapeAttr(item.link) + '" target="_blank" rel="noopener">Project overview</a>'
                         : '')
                    + '</div>';
         } else if (item.file) {
