@@ -1,9 +1,9 @@
 ---
-title: 基于M5数据的多门店需求分析：销量预测到备货决策
-date: 2026-12-11
+title: M5多门店销量预测与备货决策
+date: 2026-12-15
 draft: false
 slug: m5-demand-planning
-description: 从完整销售记录出发，比较28天销量预测方法，并按历史预测误差评估单周期净补货方案。
+description: 五组商品的预测误差都下降了，为什么销量最高的一组反而多缺了1,921件？
 tags: [Statistics, Demand Forecasting, Inventory Planning]
 ---
 
@@ -27,7 +27,7 @@ tags: [Statistics, Demand Forecasting, Inventory Planning]
 <li><a href="#21-28">2.1 单日销售与28天预测目标</a></li>
 <li><a href="#22">2.2 价格记录起点与零销量统计</a></li>
 <li><a href="#23">2.3 销售频率和连续无销售时间</a></li>
-<li><a href="#24-28">2.4 预测日前28天累计销量为零之后的销售变化</a></li>
+<li><a href="#24">2.4 连续四周没有销售的商品在随后四周的表现</a></li>
 <li><a href="#25">2.5 销量集中与门店记录</a></li>
 <li><a href="#26">2.6 星期差异与长期变化</a></li>
 </ul>
@@ -38,14 +38,14 @@ tags: [Statistics, Demand Forecasting, Inventory Planning]
 <li><a href="#33-364">3.3 连续364天的历史评价</a></li>
 </ul>
 </li>
-<li><a href="#4">4. 候选预测方法</a><ul>
+<li><a href="#4">4. 预测方法与模型设定</a><ul>
 <li><a href="#41-28">4.1 预测日前28天销量基准和间歇销售方法</a></li>
 <li><a href="#42-34">4.2 梯度提升树与34项输入</a></li>
 <li><a href="#43">4.3 目标函数和参数比较</a></li>
 </ul>
 </li>
 <li><a href="#5">5. 预测结果</a><ul>
-<li><a href="#51">5.1 合并门店训练与简单基准</a></li>
+<li><a href="#51">5.1 十家门店共用一个模型与各店独立建模的误差比较</a></li>
 <li><a href="#52">5.2 组合预测的依据与权重搜索</a></li>
 <li><a href="#53">5.3 固定权重后的预测结果</a></li>
 <li><a href="#54-snap">5.4 损失函数、节日和SNAP变量的比较</a></li>
@@ -57,9 +57,10 @@ tags: [Statistics, Demand Forecasting, Inventory Planning]
 <li><a href="#62">6.2 预测误差与目标库存</a></li>
 <li><a href="#63">6.3 分组与误差缩放的时间顺序比较</a></li>
 <li><a href="#64">6.4 两套备货方案的比较结果</a></li>
+<li><a href="#65">6.5 高销量商品的预测误差与缺货量</a></li>
 </ul>
 </li>
-<li><a href="#7">7. 结论</a></li>
+<li><a href="#7">7. 从门店销量到维修备件计划</a></li>
 <li><a href="#_1">附录：参数比较与复核资料</a></li>
 </ul></details><p>你的手机坏了，准备去维修。到了线下官方维修门店后，店员告知你，要三天后才能拿到你的手机。</p>
 <p>你不禁在想：“难道官方维修店还修不好一个手机？”</p>
@@ -228,7 +229,7 @@ tags: [Statistics, Demand Forecasting, Inventory Planning]
 <th style="text-align: right;">原始零值比例</th>
 <th style="text-align: right;">首次价格记录后零值比例</th>
 <th style="text-align: right;">排除的日记录数</th>
-<th style="text-align: right;">改变频率组的序列数</th>
+<th style="text-align: right;">跨过1/3或2/3分界的序列数</th>
 </tr>
 </thead>
 <tbody>
@@ -248,14 +249,14 @@ tags: [Statistics, Demand Forecasting, Inventory Planning]
 </tr>
 </tbody>
 </table></div>
-<p>全部历史中，首次价格记录之后的零值比例从67.82%降至59.52%，相差8.29个百分点。最近365天的比例从58.82%变为58.76%。早期记录范围明显抬高了全期零值比例，对末段一年影响很小。后文把这类日记录称作“未观察到销售”，用于描述销售表中的实际观测。</p>
+<p>全部历史中，首次价格记录之后的零值比例从67.82%降至59.52%，相差约8.3个百分点。最近365天的比例从58.82%变为58.76%。早期记录范围明显抬高了全期零值比例，对末段一年影响很小。后文把这类日记录称作“未观察到销售”，用于描述销售表中的实际观测。</p>
 <h3 id="23">2.3 销售频率和连续无销售时间</h3>
 <p>回到最简单的预测办法：把预测日前28天累计销量直接作为下一周期的预测。如果过去四周没有销售，下一周期预测也会是零。我想先弄清楚，这样的零预测会遇到哪些销售过程。因此，接下来同时观察零销量出现的频率和连续持续时间。</p>
 <p>下图将每条序列完整1,969天中的零销量比例按10个百分点分组，再比较各组最长连续无销售天数的中位数和四分位范围。横轴分组是为了读图，底层的零值比例仍然保留连续数值。</p>
 <figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/research/03_frequency.svg" target="_blank"><img alt="图4：全体序列的销售频率分布与连续零销量统计。左侧柱形表示序列数量，右侧点线表示各频率区间内的中位数，阴影表示中间50%的序列范围。" src="../assets/blog/m5-demand-planning/reports/blog/assets/research/03_frequency.svg" loading="lazy"></a><figcaption>图4：全体序列的销售频率分布与连续零销量统计。左侧柱形表示序列数量，右侧点线表示各频率区间内的中位数，阴影表示中间50%的序列范围。 · 点击查看矢量原图</figcaption></figure>
 <p>零销量比例越高，最长连续无销售期通常越长，但同一频率区间内也有较大差别。例如，零销量占90%至100%的序列，最长无销售期中位数为900天。这些记录中既有长期少卖的商品，也可能包含早期记录范围造成的零值。</p>
-<p>这时先保留每条序列的零销量比例和最长无销售期。到了误差分析，我再按预测前预测日前28天累计销量是否为零，单独检查零预测之后发生的销售。至于库存余量是否需要按销售频率分组，要等预测误差算出来后再比较。这样，观察销售过程、检查预测误差和计算库存余量各有自己的依据。</p>
-<h3 id="24-28">2.4 预测日前28天累计销量为零之后的销售变化</h3>
+<p>一年中有一半的日子没有销量，可能是隔天卖一次，也可能是连续半年没卖。对下一次备货来说，我更关心最近一次销售离现在有多远。尤其是前28天一件也没卖时，照搬上个月的销量，下一期的销量预测就会是零。这里先看这种预测会漏掉多少销售，等算出预测误差后，再讨论需要额外备多少。</p>
+<h3 id="24">2.4 连续四周没有销售的商品在随后四周的表现</h3>
 <p>接着，我选取2016年2月1—28日、2月29日—3月27日和3月28日—4月24日这三段已经结束的28天记录。站在每段开始之前，先找出预测日前28天累计销量为零的商品门店组合，再查看这批商品随后卖了多少。这三个日期区间也是原预测实验中用于比较方案的评价期，后面会继续跟踪相同记录的预测误差。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -308,9 +309,9 @@ tags: [Statistics, Demand Forecasting, Inventory Planning]
 <p>偏差为负表示预测偏低，为正表示预测偏高。总MAE可能被销量规模较大的序列带动，所以后面再按门店、销售频率和预测日前28天累计销量区间拆开观察。本文使用商品门店层面的28天MAE。M5官方竞赛使用每日、分层加权的WRMSSE，两者不能直接当作同一个竞赛分数。</p>
 <h3 id="32">3.2 训练样本与评价日期</h3>
 <p>先看一个具体预测日期。假设现在是2016年1月31日，下一步要预测2月1—28日的销量。训练所用的每一行，对应某个商品、某家门店和一个过去的预测日期：该日期之前的销量形成输入，随后28天已经发生的销量形成标签。</p>
-<p>程序向前每隔14天取一次样本，共取27个日期，覆盖364天的历史状态。最后一次取样的28天标签在2016年1月31日结束，所以训练使用的销量已经全部发生。30,490条序列各取27次，共得到823,230行训练样本。相邻标签重叠14天，样本间存在时间相关性。各候选模型沿用这套取样方式进行比较。</p>
+<p>程序向前每隔14天取一次样本，共取27个日期，覆盖364天的历史状态。最后一次取样的28天标签在2016年1月31日结束，所以训练使用的销量已经全部发生。30,490条序列各取27次，共得到823,230行训练样本。相邻标签重叠14天，样本间存在时间相关性。两种LightGBM训练方式采用相同的取样日期。</p>
 <p>这次拟合的训练标签零值比例为11.20%，对应28天累计销量的中位数为14件，换算成日均标签为0.5件。它与全日期统计中的29.31%零值比例不同，原因是训练样本取自较晚的一段历史，并且每隔14天取样。理解模型输入和标签时，要以这一实际训练范围为准。</p>
-<p>原实验的四个28天预测周期如下：</p>
+<p>我把2016年4月25日设为备货日，评估随后四周的销售情况。为了给模型预测和前28天销量分配权重，我先比较两者在备货日前连续三个周期的预测误差。第5.2节再考察把这段历史延长到四至六个周期的影响。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -342,20 +343,18 @@ tags: [Statistics, Demand Forecasting, Inventory Planning]
 </tr>
 </tbody>
 </table></div>
-<p>2月1日至4月24日的三个28天区间合计84天，用来比较预测方法、选择组合权重，并计算历史预测误差。4月25日至5月22日用于评价已经确定的方案。每次训练所用的27个取样日期决定输入和标签，四个评价区间则决定预测结果与哪些实际销量比较。本文在已有实验上细化了组合权重搜索并重算库存。权重和误差校准仍只使用前三个区间，第四个区间的结果用于修订后的历史评价。</p>
+<p>表中前三行涵盖2016年2月1日至4月24日，共84天。每期都有30,490条预测，合在一起可以估计组合权重，也可以观察各类商品的预测误差。修订权重前，我已经看过4月25日至5月22日的销量。本文保留这段日期，便于对照两次计算的结果。</p>
 <figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/research/01_time.svg" target="_blank"><img alt="图8：原实验的训练标签日期与四次评价日期。每次训练使用此前已结束的销量区间，随后28天用于比较预测。" src="../assets/blog/m5-demand-planning/reports/blog/assets/research/01_time.svg" loading="lazy"></a><figcaption>图8：原实验的训练标签日期与四次评价日期。每次训练使用此前已结束的销量区间，随后28天用于比较预测。 · 点击查看矢量原图</figcaption></figure>
 <h3 id="33-364">3.3 连续364天的历史评价</h3>
-<p>这84天集中在冬末和春季，我还想知道其他季节是否也有同样的模型排序。因此，把比较延伸到2015年4月27日至2016年4月24日：每次将预测起点向后移动28天，评价随后28天的预测，连续得到13个评价期，共364天，覆盖接近一个完整年份。</p>
-<p>其中三段预测与原实验的2016年2月1日至4月24日重合，另外十段重新计算。每次向前推进28天，只用该时点之前的销量训练，再与之后完整28天的实际销量比较。树模型固定沿用后来主实验确定的参数，因此这13段评价检验的是这套固定配置在多个历史时期的表现。</p>
-<p>13个区间用于检查固定模型配置在不同季节的表现。组合权重仍在2016年2月至4月的三个区间中选择，并单独报告各区间的权重差异。这样，模型配置跨季节的表现和组合权重的选择分别对应明确的数据范围。</p>
-<h2 id="4">4. 候选预测方法</h2>
+<p>2月至4月的销售情况能代表其他季节吗？我将起点提前到2015年4月27日，按28天一段连续预测到2016年4月24日。13段正好覆盖52周，最后三段与上表重合。各期模型沿用同一套参数，每次重新截取当时已有的销量并训练。这样就可以逐期比较两种训练方式在不同季节的表现。</p>
+<h2 id="4">4. 预测方法与模型设定</h2>
 <h3 id="41-28">4.1 预测日前28天销量基准和间歇销售方法</h3>
 <p>我先设一个容易复算的基准：把预测日之前连续28天的累计销量，直接作为未来28天的预测值。下文称它为“前28天销量基准”。近56天累计销量除以2，近7天累计销量乘4，则分别检查较长平均期和最近一周外推到四周的结果。</p>
 <p>考虑到许多序列中间有很长的零销量间隔，我把Croston-SBA也纳入比较。它分别平滑“有销量时卖出多少”和“两次有销量之间隔几天”。若第<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math>次正销量为<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>z</mi><mi>k</mi></msub></mrow></math>，它与上次正销量的间隔为<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>a</mi><mi>k</mi></msub></mrow></math>，指数平滑更新为：</p>
 <div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mover><mi>z</mi><mo>&#x0005E;</mo></mover><mi>k</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003B1;</mi><mo stretchy="false">&#x00029;</mo><msub><mover><mi>z</mi><mo>&#x0005E;</mo></mover><mrow><mi>k</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo>&#x0002B;</mo><mi>&#x003B1;</mi><msub><mi>z</mi><mi>k</mi></msub><mo>&#x0002C;</mo><mspace width="2em" /><msub><mover><mi>a</mi><mo>&#x0005E;</mo></mover><mi>k</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003B1;</mi><mo stretchy="false">&#x00029;</mo><msub><mover><mi>a</mi><mo>&#x0005E;</mo></mover><mrow><mi>k</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo>&#x0002B;</mo><mi>&#x003B1;</mi><msub><mi>a</mi><mi>k</mi></msub><mo>&#x0002E;</mo></mrow></math><span class="eqno">(4)</span></div>
 <p>数量估计除以间隔估计得到每日销量，再乘28得到周期预测。SBA对结果乘以<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02212;</mo><mi>&#x003B1;</mi><mo>&#x0002F;</mo><mn>2</mn></mrow></math>作偏差修正：</p>
 <div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mover><mi>D</mi><mo>&#x0005E;</mo></mover><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">B</mi><mi mathvariant="normal">A</mi></mrow></mrow></msup><mo>&#x0003D;</mo><mn>28</mn><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mfrac><mrow><mi>&#x003B1;</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mfrac><mrow><msub><mover><mi>z</mi><mo>&#x0005E;</mo></mover><mi>k</mi></msub></mrow><mrow><msub><mover><mi>a</mi><mo>&#x0005E;</mo></mover><mi>k</mi></msub></mrow></mfrac><mo>&#x0002E;</mo></mrow></math><span class="eqno">(5)</span></div>
-<p>每次预测前，程序读取过去365天，在第一次正销量处初始化数量和间隔，后续出现正销量时更新这两个估计。全年都为零的序列预测为零。主实验预设<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi><mo>&#x0003D;</mo><mn>0.1</mn></mrow></math>，即新观测在每次更新中占10%。后续参数对照中，0.1在六个候选值里的前三个28天评价期的平均MAE最低，具体结果放在附录。</p>
+<p>每次预测前，程序读取过去365天，在第一次正销量处初始化数量和间隔，后续出现正销量时更新这两个估计。全年都为零的序列预测为零。主实验预设<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi><mo>&#x0003D;</mo><mn>0.1</mn></mrow></math>，即新观测在每次更新中占10%。在2016年2月1日至4月24日的三次预测中，0.1的平均MAE在六个候选值中最低，具体结果放在附录。</p>
 <h3 id="42-34">4.2 梯度提升树与34项输入</h3>
 <p>前28天销量基准只看一个总量。LightGBM梯度提升树则可以同时参考销量水平、波动、销售间隔、商品类别、门店和日期信息。输入均按商品门店序列构造，共34项。这里的日期变量具体包括预测起始日的月份、年份、星期和时间位置，以及未来28天内的节日和SNAP标记天数：</p>
 <div class="table-wrap"><table>
@@ -389,17 +388,17 @@ tags: [Statistics, Demand Forecasting, Inventory Planning]
 </tr>
 <tr>
 <td>长期参照</td>
-<td>去年同期28天均值、距最近正销量的天数</td>
+<td>去年同期28天均值、距上次销售的天数（上限112天）</td>
 <td style="text-align: right;">2</td>
 </tr>
 <tr>
 <td>日期、节日与SNAP</td>
-<td>起始月份、年份、星期、时间位置、未来28天内的节日总天数、四类节日天数、SNAP标记天数</td>
+<td>起始月份、年份、星期、时间位置、未来28天内有事件的天数、四类事件各自的天数、SNAP标记天数</td>
 <td style="text-align: right;">10</td>
 </tr>
 </tbody>
 </table></div>
-<p>销量特征只使用信息截止日之前的记录。标签取随后28天累计销量除以28，使训练目标位于日均尺度。模型输出乘回28，才成为一周期的预测件数：</p>
+<p>销量特征使用截至信息截止日的记录。标签取随后28天累计销量除以28，使训练目标位于日均尺度。模型输出乘回28，才成为一周期的预测件数：</p>
 <pre><code class="language-python">history28 = sales[:, t-28:t]
 feature_mean28 = history28.mean(axis=1)
 label_mean28 = sales[:, t:t+28].mean(axis=1)
@@ -412,7 +411,7 @@ prediction28 = model.predict(features_at_t) * 28
 <p>主实验预设<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>1.1</mn></mrow></math>，后续再比较<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>1.1</mn><mo>&#x0002C;</mo><mn>1.3</mn><mo>&#x0002C;</mo><mn>1.5</mn><mo>&#x0002C;</mo><mn>1.7</mn><mo>&#x0002C;</mo><mn>1.9</mn></mrow></math>，以及Poisson和平方误差目标。这里使用Tweedie作为均值拟合损失，模型的标签仍由整数销量除以28得到。损失函数是否合适，最终看相同日期、相同输入条件下的预测误差。</p>
 <p>Tweedie、Poisson和平方误差主要拟合条件均值，MAE的理论最优点预测则对应条件中位数。实验统一计算MAE，直接比较这些候选模型在28天件数上的偏差。库存部分还会进一步考虑多备与少备的成本差异。</p>
 <h2 id="5">5. 预测结果</h2>
-<h3 id="51">5.1 合并门店训练与简单基准</h3>
+<h3 id="51">5.1 十家门店共用一个模型与各店独立建模的误差比较</h3>
 <figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/research/16_annual.svg" target="_blank"><img alt="图9：连续13次28天预测的平均绝对误差。横轴标明目标区间的结束日期，每条线对应同一种方法。" src="../assets/blog/m5-demand-planning/reports/blog/assets/research/16_annual.svg" loading="lazy"></a><figcaption>图9：连续13次28天预测的平均绝对误差。横轴标明目标区间的结束日期，每条线对应同一种方法。 · 点击查看矢量原图</figcaption></figure>
 <div class="table-wrap"><table>
 <thead>
@@ -483,13 +482,13 @@ prediction28 = model.predict(features_at_t) * 28
 <p>这里采用组合预测（forecast combination）的思路。设树模型预测为<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>a</mi><mi>i</mi></msub></mrow></math>，预测日前28天累计销量为<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>b</mi><mi>i</mi></msub></mrow></math>，用权重<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>w</mi></mrow></math>计算两者的加权平均：</p>
 <div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mover><mi>D</mi><mo>&#x0005E;</mo></mover><mi>i</mi></msub><mo stretchy="false">&#x00028;</mo><mi>w</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>w</mi><msub><mi>a</mi><mi>i</mi></msub><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>w</mi><mo stretchy="false">&#x00029;</mo><msub><mi>b</mi><mi>i</mi></msub><mo>&#x0002C;</mo><mspace width="2em" /><mn>0</mn><mo>&#x02264;</mo><mi>w</mi><mo>&#x02264;</mo><mn>1</mn><mo>&#x0002E;</mo></mrow></math><span class="eqno">(7)</span></div>
 <p>当两种方法一项高估、一项低估时，加权平均可能抵消部分误差。两者都高估或都低估时，组合预测位于它们之间。这两种方法的有符号误差相关系数为0.802，约13.04%的记录出现相反方向的误差。我据此比较组合的MAE，检验这种差异能否改善整体预测。</p>
-<p>权重选择使用2016年2月1日至4月24日三个区间的91,470条预测记录。我先分别计算每个区间的MAE，再对三个区间等权平均。在0至1之间以0.01为步长检查101个权重，选择平均MAE最小的一项。每个区间都有30,490条记录，因此这一目标与合并全部记录计算MAE完全一致。原来以0.25为步长的五个权重也保留在下表中，便于检查搜索精度。</p>
+<p>我把2016年2月1日至4月24日的91,470条预测放在一起，从0到1每隔0.01取一个权重，分别计算101组预测的MAE。每期都有30,490条记录，三期等权平均与合在一起计算的结果一致。表中也列出了只按0.25的间隔搜索时找到的最低值。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>方法</th>
 <th>LightGBM权重</th>
-<th>三个区间合计MAE（件）</th>
+<th>三期平均MAE（件）</th>
 </tr>
 </thead>
 <tbody>
@@ -523,8 +522,40 @@ prediction28 = model.predict(features_at_t) * 28
 <p>我还利用MAE关于权重的凸性核对搜索结果。对<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>&#x02260;</mo><msub><mi>b</mi><mi>i</mi></msub></mrow></math>的记录，令<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>t</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>D</mi><mi>i</mi></msub><mo>&#x02212;</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>a</mi><mi>i</mi></msub><mo>&#x02212;</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math>，则绝对误差可以写为：</p>
 <div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo stretchy="false">&#x0007C;</mo><msub><mi>D</mi><mi>i</mi></msub><mo>&#x02212;</mo><msub><mi>b</mi><mi>i</mi></msub><mo>&#x02212;</mo><mi>w</mi><mo stretchy="false">&#x00028;</mo><msub><mi>a</mi><mi>i</mi></msub><mo>&#x02212;</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x0007C;</mo><mo>&#x0003D;</mo><mo stretchy="false">&#x0007C;</mo><msub><mi>a</mi><mi>i</mi></msub><mo>&#x02212;</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false">&#x0007C;</mo><mspace width="0.167em" /><mo stretchy="false">&#x0007C;</mo><msub><mi>t</mi><mi>i</mi></msub><mo>&#x02212;</mo><mi>w</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0002E;</mo></mrow></math><span class="eqno">(8)</span></div>
 <p>因此，固定两组预测后，使MAE最小的权重可以通过<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>t</mi><mi>i</mi></msub></mrow></math>的加权中位数求得，每条记录的权重为<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007C;</mo><msub><mi>a</mi><mi>i</mi></msub><mo>&#x02212;</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false">&#x0007C;</mo></mrow></math>，最后把解限制在0至1之间。两种预测相同的记录不影响权重选择。精确解为0.712302，0.01步长搜索得到0.71，两者的MAE相差约0.000006件。我采用0.71作为后续预测和库存计算的统一权重。</p>
-<figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/revised/weight_search.svg" target="_blank"><img alt="图10：组合权重搜索：左图比较三个区间及其合计MAE，右图显示权重变化带来的误差增量。" src="../assets/blog/m5-demand-planning/reports/blog/assets/revised/weight_search.svg" loading="lazy"></a><figcaption>图10：组合权重搜索：左图比较三个区间及其合计MAE，右图显示权重变化带来的误差增量。 · 点击查看矢量原图</figcaption></figure>
-<p>把三个区间分别搜索，最优权重依次为0.62、0.71和0.78。若只用第一个区间选择权重，再评价第二个区间，组合MAE为10.563535件，单独LightGBM为10.663414件。若用前两个区间选择权重，再评价第三个区间，选出的权重为0.66，对应MAE为10.060451件，单独模型为10.112043件。这两次按时间推进的比较支持继续考察组合方法，也显示权重随历史记录变化。</p>
+<figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/revised_dec15/weight_search.svg" target="_blank"><img alt="图10：组合权重搜索：左图比较三个区间及其平均MAE，右图显示权重变化带来的误差增量。" src="../assets/blog/m5-demand-planning/reports/blog/assets/revised_dec15/weight_search.svg" loading="lazy"></a><figcaption>图10：组合权重搜索：左图比较三个区间及其平均MAE，右图显示权重变化带来的误差增量。 · 点击查看矢量原图</figcaption></figure>
+<p>如果每四周重新选一次权重，参考多久的预测记录比较合适？我从第七期开始做比较。第七期开始时已经有六期预测，可以分别取最近三、四、五、六期选权重，再预测同一批商品在接下来四周的销量。接着往后推四周，重新选权重，直到第十三期。这样四种做法都在2015年10月12日至2016年4月24日的同七个周期接受评价。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>选权重时参考的历史长度</th>
+<th style="text-align: right;">七次选出的模型权重范围</th>
+<th style="text-align: right;">随后一期的MAE均值（件）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3期，84天</td>
+<td style="text-align: right;">0.75–0.94</td>
+<td style="text-align: right;">10.2438</td>
+</tr>
+<tr>
+<td>4期，112天</td>
+<td style="text-align: right;">0.77–0.91</td>
+<td style="text-align: right;">10.2455</td>
+</tr>
+<tr>
+<td>5期，140天</td>
+<td style="text-align: right;">0.78–0.90</td>
+<td style="text-align: right;">10.2478</td>
+</tr>
+<tr>
+<td>6期，168天</td>
+<td style="text-align: right;">0.83–0.90</td>
+<td style="text-align: right;">10.2462</td>
+</tr>
+</tbody>
+</table></div>
+<p>参考的历史从三期增加到六期，权重的变化范围缩小了，四种做法的平均误差却相差不到0.005件。就这七次预测而言，延长参考时间对平均误差影响很小。表中的最后一次预测开始于3月28日。到了4月25日，3月28日至4月24日的实际销量也已经知道了，按最近三期重新计算，模型权重为0.71。</p>
 <h3 id="53">5.3 固定权重后的预测结果</h3>
 <p>选定0.71后，模型预测与前28天实际销量分别占71%和29%。下表使用相同的商品门店记录比较各方法。前三列同时参与了权重选择，最后一列用于评价固定后的方案。</p>
 <div class="table-wrap"><table>
@@ -596,19 +627,19 @@ prediction28 = model.predict(features_at_t) * 28
 </tr>
 </tbody>
 </table></div>
-<figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/revised/models.svg" target="_blank"><img alt="图11：各方法在相同28天区间的平均绝对误差，组合预测使用固定0.71权重。" src="../assets/blog/m5-demand-planning/reports/blog/assets/revised/models.svg" loading="lazy"></a><figcaption>图11：各方法在相同28天区间的平均绝对误差，组合预测使用固定0.71权重。 · 点击查看矢量原图</figcaption></figure>
+<figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/revised_dec15/models.svg" target="_blank"><img alt="图11：各方法在相同28天区间的平均绝对误差，组合预测使用固定0.71权重。" src="../assets/blog/m5-demand-planning/reports/blog/assets/revised_dec15/models.svg" loading="lazy"></a><figcaption>图11：各方法在相同28天区间的平均绝对误差，组合预测使用固定0.71权重。 · 点击查看矢量原图</figcaption></figure>
 <p>2016年4月25日至5月22日，前28天销量基准的MAE为11.329件，组合预测为10.232件，下降9.69%。同一区间，单独使用十店共同训练模型的MAE为10.167件，两种树模型等权平均为10.131件，均低于组合预测。</p>
 <p>从权重0.75细化为0.71后，前三个区间的平均MAE由10.536781件降至10.534454件，但4月25日至5月22日的MAE由10.207903件升至10.231800件。细化搜索更准确地找到了已观察记录上的最优权重，后一个区间却略有退步。因此，我保留按前三个区间选出的0.71，并把这种差异作为权重稳定性的观察结果。</p>
 <h3 id="54-snap">5.4 损失函数、节日和SNAP变量的比较</h3>
 <figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/revised/ablation.svg" target="_blank"><img alt="图12：三个28天评价期上的损失函数与输入变量对照。左图比较特征组，右图比较损失函数，纵轴均从零起算。" src="../assets/blog/m5-demand-planning/reports/blog/assets/revised/ablation.svg" loading="lazy"></a><figcaption>图12：三个28天评价期上的损失函数与输入变量对照。左图比较特征组，右图比较损失函数，纵轴均从零起算。 · 点击查看矢量原图</figcaption></figure>
-<p>对照实验使用2016年2月1日至4月24日的三个评价周期，保持训练日期、特征和树参数一致。Tweedie <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>1.1</mn></mrow></math>、Poisson和平方误差的前三个28天评价期的平均MAE分别为10.666、10.706和10.829件。在这组配置下，Tweedie的三期平均误差较低。</p>
+<p>对照实验使用2016年2月1日至4月24日的三个评价周期，保持训练日期、特征和树参数一致。Tweedie <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>1.1</mn></mrow></math>、Poisson和平方误差的三期平均MAE分别为10.666、10.706和10.829件。在这组配置下，Tweedie的三期平均误差较低。</p>
 <p>接着比较Tweedie参数，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>1.3</mn></mrow></math>的平均MAE为10.663件，与<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>1.1</mn></mrow></math>相差约0.003件。分期看，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>1.3</mn></mrow></math>在前两期较好，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>1.1</mn></mrow></math>在第三期较好。两者的排序随日期改变，因此原方案继续保留<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>1.1</mn></mrow></math>，完整参数比较放在附录。</p>
 <p>我另外比较了两种输入变量删减方案。第一种移除节日和SNAP的六个变量，三个28天评价期的平均MAE由10.666件变为10.648件，前两期下降，第三期上升。第二种移除表中“日期、节日与SNAP”一行的全部十个变量，平均MAE为10.667件，与完整模型接近。这些结果表明，在本次28天累计销量预测中，两组变量的加入均未带来稳定的误差下降。</p>
 <h3 id="55">5.5 不同门店和销量规模的误差</h3>
-<figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/revised/groups.svg" target="_blank"><img alt="图13：最后一次评价中各门店及频率组的误差件数与样本量。" src="../assets/blog/m5-demand-planning/reports/blog/assets/revised/groups.svg" loading="lazy"></a><figcaption>图13：最后一次评价中各门店及频率组的误差件数与样本量。 · 点击查看矢量原图</figcaption></figure>
+<figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/revised_dec15/groups.svg" target="_blank"><img alt="图13：最后一次评价中各门店及频率组的误差件数与样本量。" src="../assets/blog/m5-demand-planning/reports/blog/assets/revised_dec15/groups.svg" loading="lazy"></a><figcaption>图13：最后一次评价中各门店及频率组的误差件数与样本量。 · 点击查看矢量原图</figcaption></figure>
 <p>总体MAE汇总了30,490条序列，我还想知道改善落在哪些商品上。先按门店查看，再按原方案使用的零销量频率组查看。频率组固定取2015年2月1日至2016年1月31日的零销量比例，按不超过1/3、超过1/3但不超过2/3、超过2/3分为低、中、高三档。这样，每次比较中的组员保持一致。</p>
-<p>另外，把预测日前28天累计销量分为0件、1—7件、8—28件、29—84件和85件及以上，检查预测日前28天累计销量规模与误差的关系。7、28和84件分别约为每4天1件、每天1件和每天3件。相同销量留在同一组，各组人数由数据决定。</p>
-<figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/revised/volume.svg" target="_blank"><img alt="图14：按预测日前28天累计销量实际区间划分的MAE与平均偏差。分类使用预测前数据，误差使用随后28天记录。" src="../assets/blog/m5-demand-planning/reports/blog/assets/revised/volume.svg" loading="lazy"></a><figcaption>图14：按预测日前28天累计销量实际区间划分的MAE与平均偏差。分类使用预测前数据，误差使用随后28天记录。 · 点击查看矢量原图</figcaption></figure>
+<p>第2.4节里有一批商品连续四周没有销售，基准预测自然为零。我把它们单列，再按销量规模划分其余记录。28天卖出7件、28件和84件，分别相当于平均每四天卖一件、每天卖一件和每天卖三件。这样划分便于解释各组的日均销量，也让销量相同的记录留在同一组。</p>
+<figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/revised_dec15/volume.svg" target="_blank"><img alt="图14：按预测日前28天累计销量分组，比较两种预测的平均绝对误差和平均偏差。" src="../assets/blog/m5-demand-planning/reports/blog/assets/revised_dec15/volume.svg" loading="lazy"></a><figcaption>图14：按预测日前28天累计销量分组，比较两种预测的平均绝对误差和平均偏差。 · 点击查看矢量原图</figcaption></figure>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -663,21 +694,21 @@ prediction28 = model.predict(features_at_t) * 28
 </tr>
 </tbody>
 </table></div>
-<p>预测日前28天累计销量为零的1,587条序列，前28天销量基准给出的预测也为零。这些序列随后28天的实际销量平均为18.893件，因此该组基准MAE同样为18.893件。组合预测把MAE降到16.442件，但误差仍然较大。对计划而言，这组应该单独核对，因为单靠预测日前28天累计销量会看不到过去一个月以前的销售记录。</p>
-<p>这些商品是按预测日前28天累计销量选出的，随后回升也可能包含普通波动。计划人员可以据此找到需要核对的记录，再结合商品上架、促销和库存状态解释具体原因。</p>
+<p>在前四周没有销量的1,587条序列中，有1,246条随后卖出了商品。基准预测全部为零，所以这一组的MAE正好等于随后四周的平均销量，即18.893件。组合预测把误差降到了16.442件。至于销量回升来自正常波动、重新上架还是到货恢复，仍需对照上架和库存记录。</p>
+<p>另一组也值得留意。前四周至少卖出85件的商品，平均绝对误差从41.224件降至37.757件，平均偏差却从高估4.727件变为低估0.237件。高估和低估在平均偏差里可以互相抵消，但一家店剩下来的货，未必能及时送到另一家缺货的店。接下来我按商品和门店逐条计算缺货与剩余，再分别求和。</p>
 <h2 id="6">6. 预测结果与单周期备货</h2>
 <h3 id="61">6.1 备货数量与缺货、剩余成本</h3>
 <p>预测给出预计销量，计划人员还要决定准备多少库存。若直接按预测量备货，实际销量高于预测时会缺货，低于预测时则会剩余。为了比较这两种后果，我把前28天销量基准和0.71权重组合预测分别转成一套备货方案，在相同库存假设下计算缺货量和期末剩余量。</p>
 <p>这里采用单周期库存模型的思路，也称报童模型（newsvendor model）。设周期开始时可用库存为<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi></mrow></math>，实际需求为<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math>，缺一件的成本为<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>c</mi><mi>u</mi></msub></mrow></math>，期末多剩一件的成本为<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>c</mi><mi>o</mi></msub></mrow></math>。本次以实际销量作为需求量，成本函数为：</p>
 <div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>C</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0002C;</mo><mi>D</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>c</mi><mi>u</mi></msub><mo stretchy="false">&#x00028;</mo><mi>D</mi><mo>&#x02212;</mo><mi>A</mi><msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo></msub><mo>&#x0002B;</mo><msub><mi>c</mi><mi>o</mi></msub><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x02212;</mo><mi>D</mi><msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo></msub><mo>&#x0002C;</mo><mspace width="2em" /><mo stretchy="false">&#x00028;</mo><mi>x</mi><msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo></msub><mo>&#x0003D;</mo><mo>max</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow></math><span class="eqno">(9)</span></div>
-<p>多准备一件库存，在需求大于库存时少缺一件，在需求小于库存时多剩一件。若需求分布函数为<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi></mrow></math>，两者边际期望成本相等时有<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>c</mi><mi>u</mi></msub><mo stretchy="false">[</mo><mn>1</mn><mo>&#x02212;</mo><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo><mo>&#x0003D;</mo><msub><mi>c</mi><mi>o</mi></msub><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo></mrow></math>，于是连续分布下的最优库存满足：</p>
+<p>多准备一件库存，在需求大于库存时少缺一件，在需求小于或等于库存时多剩一件。若需求分布函数为<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi></mrow></math>，两者边际期望成本相等时有<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>c</mi><mi>u</mi></msub><mo stretchy="false">[</mo><mn>1</mn><mo>&#x02212;</mo><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo><mo>&#x0003D;</mo><msub><mi>c</mi><mi>o</mi></msub><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo></mrow></math>，于是连续分布下的最优库存满足：</p>
 <div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>F</mi><mo stretchy="false">&#x00028;</mo><msup><mi>A</mi><mo>&#x0002A;</mo></msup><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>c</mi><mi>u</mi></msub></mrow><mrow><msub><mi>c</mi><mi>u</mi></msub><mo>&#x0002B;</mo><msub><mi>c</mi><mi>o</mi></msub></mrow></mfrac><mo>&#x0002E;</mo></mrow></math><span class="eqno">(10)</span></div>
 <p>本次假设缺一件的成本为剩一件的9倍，对应目标分位数为90%。整数需求采用累计概率首次达到该比例的库存件数。9∶1是用于研究成本权衡的情景设定，M5销量表没有提供企业实际缺货与库存成本。</p>
 <h3 id="62">6.2 预测误差与目标库存</h3>
 <p>确定90%的目标分位数后，还需要估计实际销量可能超过预测多少。基准方法和组合预测的误差不同，所以我分别用2016年2月1日至4月24日的历史误差计算备货余量。</p>
 <p>不同商品的销量相差较大，直接汇总件数误差容易让大销量商品决定余量。我先将实际销量减去预测值，再按预测规模缩放：</p>
 <div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>r</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>&#x02212;</mo><msub><mover><mi>D</mi><mo>&#x0005E;</mo></mover><mi>i</mi></msub></mrow><mrow><mo stretchy="false">&#x00028;</mo><msub><mover><mi>D</mi><mo>&#x0005E;</mo></mover><mi>i</mi></msub><mo>&#x0002B;</mo><mn>1</mn><msup><mo stretchy="false">&#x00029;</mo><mrow><mi>&#x003B2;</mi></mrow></msup></mrow></mfrac><mo>&#x0002E;</mo></mrow></math><span class="eqno">(11)</span></div>
-<p>正误差表示低估，加1使预测为零时也能计算。主方案采用<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B2;</mi><mo>&#x0003D;</mo><mn>0.5</mn></mrow></math>，即平方根缩放，并按三个品类与第5.5节定义的三档零销量频率交叉分成九组。该方法假设组内缩放后的误差具有一定可比性，第6.3节再比较分组和缩放方式。</p>
+<p>正误差表示低估，加1使预测为零时也能计算。为了让销量较高的商品有更大的绝对余量，又避免余量与销量等比例增加，主方案采用<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B2;</mi><mo>&#x0003D;</mo><mn>0.5</mn></mrow></math>，即平方根缩放，并按三个品类与第5.5节定义的三档零销量频率交叉分成九组。每条序列只有三次误差，单独估计尾部分位数很容易受一次大误差影响。分组后，销售频率相近、品类相同的商品可以共同提供误差样本。三档按比例区间等宽划分，便于与只按品类计算的结果对照。该方法假设组内缩放后的误差具有一定可比性，第6.3节再比较分组和缩放方式。</p>
 <p>对每组取缩放误差的90%经验分位数<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>q</mi><mi>g</mi></msub></mrow></math>，再换回件数并加到预测量上，得到目标库存<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>S</mi><mi>i</mi></msub></mrow></math>：</p>
 <div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x02308;</mo><mo>max</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mn>0</mn><mo>&#x0002C;</mo><msub><mover><mi>D</mi><mo>&#x0005E;</mo></mover><mi>i</mi></msub><mo>&#x0002B;</mo><msub><mi>q</mi><mrow><mi>g</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo></mrow></msub><msqrt><mrow><msub><mover><mi>D</mi><mo>&#x0005E;</mo></mover><mi>i</mi></msub><mo>&#x0002B;</mo><mn>1</mn></mrow></msqrt><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo stretchy="true" fence="true" form="postfix">&#x02309;</mo></mrow><mo>&#x0002E;</mo></mrow></math><span class="eqno">(12)</span></div>
 <p>M5未提供门店期初库存。我把期初库存<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>I</mi><mi>i</mi></msub></mrow></math>设为预测日前28天累计销量的一半并向上取整，在途和欠单设为零，假设本次补货在周期开始前全部可用。净补货量<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>Q</mi><mi>i</mi></msub></mrow></math>和周期可用库存<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>A</mi><mi>i</mi></msub></mrow></math>为：</p>
@@ -791,24 +822,70 @@ available_stock = opening_stock + order_qty
 </tr>
 </tbody>
 </table></div>
-<figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/revised/inventory.svg" target="_blank"><img alt="图15：基准与组合预测两套备货方案的缺货量、剩余量和合计模拟成本。" src="../assets/blog/m5-demand-planning/reports/blog/assets/revised/inventory.svg" loading="lazy"></a><figcaption>图15：基准与组合预测两套备货方案的缺货量、剩余量和合计模拟成本。 · 点击查看矢量原图</figcaption></figure>
-<p>组合方案的缺货量从67,320件降至58,241件，减少13.49%。期末剩余量从626,582件降至504,300件，减少19.52%。按照上述9∶1成本计价，合计模拟成本从1,232,462降至1,028,469，下降16.55%。这两项数量结果说明，本次模拟中组合方案同时减少了短缺和剩余。</p>
-<p>合计成本按“9×缺货件数＋剩余件数”计算。本次同时改变了销量预测及其对应的误差校准，成本结果比较的是两套完整备货方案。</p>
-<figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/revised/coverage.svg" target="_blank"><img alt="图16：组合方案在各品类、销售频率和预测日前28天销量组中的库存覆盖。" src="../assets/blog/m5-demand-planning/reports/blog/assets/revised/coverage.svg" loading="lazy"></a><figcaption>图16：组合方案在各品类、销售频率和预测日前28天销量组中的库存覆盖。 · 点击查看矢量原图</figcaption></figure>
-<p>总体有91.75%的商品门店序列在整个28天内没有数量短缺。食品低零销量组为88.54%，预测日前28天销量为零的1,587条序列为69.12%。因此，总体比例接近90%时，具体商品组仍可能存在较大缺口。这里统计整段销量能否被库存覆盖，所有补货均在周期开始前到齐。</p>
-<h2 id="7">7. 结论</h2>
-<p>日销量中有67.82%的记录为零，连续28天累计销量中有29.31%的观测为零。实际训练标签的零值比例又不同，因此描述数据时必须区分日记录、累计销量和训练样本。完整日期记录及首次出现价格记录后的对照，也说明了统计范围对零销量比例的影响。</p>
-<p>在2015年4月27日至2016年4月24日的13个连续28天区间中，十店数据共同训练的LightGBM每期MAE都低于每店分别训练的模型，平均低2.74%。组合预测进一步考察模型预测与最近一个周期的实际销量能否互补。0.01步长搜索得到0.71权重，精确求解为0.712302。细化搜索在选择数据上降低了误差，但后一个区间的误差略有上升。</p>
-<p>对2016年4月25日至5月22日的累计销量，组合预测MAE为10.232件，比前28天销量基准低9.69%。在相同库存假设下，组合预测及对应误差校准形成的备货方案少缺9,079件、少剩122,282件，缺货与剩余量分别下降13.49%和19.52%。</p>
-<p>回到开头等待维修的顾客，计划人员需要估计一段时间的配件消耗，结合预测误差确定目标库存，再扣除已有库存，计算需要补充的数量。本文用M5销售记录检验了这条思路中的销量预测与单周期备货，并用相同条件下的缺货、剩余和成本评价两套方案。</p>
+<figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/revised_dec15/inventory.svg" target="_blank"><img alt="图15：基准与组合预测两套备货方案的缺货量、剩余量和合计模拟成本。" src="../assets/blog/m5-demand-planning/reports/blog/assets/revised_dec15/inventory.svg" loading="lazy"></a><figcaption>图15：基准与组合预测两套备货方案的缺货量、剩余量和合计模拟成本。 · 点击查看矢量原图</figcaption></figure>
+<p>组合方案对6,346条记录增加了补货，对21,925条记录减少了补货，其余2,219条保持不变。合计少补113,203件，缺货减少9,079件，期末剩余减少122,282件。三个数字可以对账。少剩的122,282件中，113,203件来自少补货，另外9,079件对应原来未能满足的需求。</p>
+<p>每少缺一件按9个成本单位计算，每少剩一件按1个单位计算。两项合计减少203,993个单位，占基准成本的16.55%。两套方案各自依据历史误差确定备货余量，这个降幅包含预测量和余量两项变化。</p>
+<figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/revised_dec15/coverage.svg" target="_blank"><img alt="图16：组合方案在各品类、销售频率和预测日前28天销量组中的库存覆盖。" src="../assets/blog/m5-demand-planning/reports/blog/assets/revised_dec15/coverage.svg" loading="lazy"></a><figcaption>图16：组合方案在各品类、销售频率和预测日前28天销量组中的库存覆盖。 · 点击查看矢量原图</figcaption></figure>
+<p>组合方案有91.75%的商品—门店序列备货充足。食品中零销量日占比不超过三分之一的那一组，覆盖率为88.54%。前28天没有销售的1,587条序列中，只有69.12%备货充足。90%是成本假设给出的目标分位数，各组实际覆盖率还要逐一核对。</p>
+<h3 id="65">6.5 高销量商品的预测误差与缺货量</h3>
+<p>第5.5节中，五组商品的平均绝对误差都下降了。按同样的五组统计缺货件数，结果却有所不同。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>预测日前28天累计销量</th>
+<th style="text-align: right;">基准备货短缺（件）</th>
+<th style="text-align: right;">组合备货短缺（件）</th>
+<th style="text-align: right;">变化（件）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0件</td>
+<td style="text-align: right;">25,594</td>
+<td style="text-align: right;">19,156</td>
+<td style="text-align: right;">−6,438</td>
+</tr>
+<tr>
+<td>1—7件</td>
+<td style="text-align: right;">6,969</td>
+<td style="text-align: right;">5,047</td>
+<td style="text-align: right;">−1,922</td>
+</tr>
+<tr>
+<td>8—28件</td>
+<td style="text-align: right;">7,307</td>
+<td style="text-align: right;">6,040</td>
+<td style="text-align: right;">−1,267</td>
+</tr>
+<tr>
+<td>29—84件</td>
+<td style="text-align: right;">9,767</td>
+<td style="text-align: right;">8,394</td>
+<td style="text-align: right;">−1,373</td>
+</tr>
+<tr>
+<td>85件及以上</td>
+<td style="text-align: right;">17,683</td>
+<td style="text-align: right;">19,604</td>
+<td style="text-align: right;">+1,921</td>
+</tr>
+</tbody>
+</table></div>
+<p>在前28天销量达到85件的3,074条记录中，有288条比基准多缺了5,588件，另有127条少缺了3,667件，其余记录的缺货量没有变化。两者相抵，这组多缺了1,921件。</p>
+<p>我从中找出缺货增量最大的一条。CA_3门店的商品 <code>FOODS_3_090</code> 在前四周卖了3,090件。十店共用的模型预测下一期会卖出约2,667件，组合预测约为2,790件。按各自的历史误差加上余量后，基准方案准备3,324件，组合方案准备2,987件。后来这家店实际卖出了3,357件。两套方案在模拟中分别缺33件和370件。</p>
+<p>这一组少补了42,243件，期末少剩40,322件。按9∶1计算，少剩的库存抵消了额外缺货的成本，组内总成本仍下降23,033个单位。若某种零件短缺一天就会耽误整台设备交付，我会先查这类零件在需求日前能否补齐，再决定能否接受这笔取舍。</p>
+<h2 id="7">7. 从门店销量到维修备件计划</h2>
+<p>回到开头。假如你进店的那天，店里没有那枚前置摄像头，店员说这个月备的货已经够了。你大概还会追问一句，分给我这台手机的那一件，什么时候能到？</p>
+<p>这也是我在算完备货量以后最想查的一项信息。十家门店共用一个模型，13次预测的平均绝对误差都低于各店独立建模。可到了具体的备货决策，即使五组商品的预测误差都下降了，销量最高的那一组仍然多缺了1,921件。</p>
+<p>M5记录了每天卖出去的商品。要把这套方法用于维修门店，我会先按机型和物料编码核对工单，确认需要哪一种配件、哪天要用。再查门店可用库存，以及在途配件最早能在什么时候验收。如果那枚摄像头两天后才能用，今天的维修就还差一件。这时值得先查的是附近门店有没有适配的现货，能否在约定的取机时间前调到店里。</p>
 <h2 id="_1">附录：参数比较与复核资料</h2>
 <figure><a href="../assets/blog/m5-demand-planning/reports/blog/assets/research/14_parameters.svg" target="_blank"><img alt="图17：Croston平滑系数与Tweedie方差幂的逐期比较。每条线对应一个明确的评价日期，纵轴从零起算。" src="../assets/blog/m5-demand-planning/reports/blog/assets/research/14_parameters.svg" loading="lazy"></a><figcaption>图17：Croston平滑系数与Tweedie方差幂的逐期比较。每条线对应一个明确的评价日期，纵轴从零起算。 · 点击查看矢量原图</figcaption></figure>
-<p>Croston-SBA的<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi></mrow></math>和Tweedie方差幂<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi></mrow></math>都用原实验前三个已完成周期比较。下表给出前三个28天评价期的平均MAE，说明主方案参数的选择背景。</p>
+<p>Croston-SBA的<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi></mrow></math>和Tweedie方差幂<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi></mrow></math>都用2016年2月1日至4月24日的三个周期比较。下表给出这三期的平均MAE，说明主方案参数的选择背景。</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th style="text-align: right;">Croston-SBA α</th>
-<th style="text-align: right;">前三个28天评价期的平均MAE（件）</th>
+<th style="text-align: right;">这三期的平均MAE（件）</th>
 </tr>
 </thead>
 <tbody>
@@ -842,7 +919,7 @@ available_stock = opening_stock + order_qty
 <thead>
 <tr>
 <th style="text-align: right;">Tweedie方差幂p</th>
-<th style="text-align: right;">前三个28天评价期的平均MAE（件）</th>
+<th style="text-align: right;">这三期的平均MAE（件）</th>
 </tr>
 </thead>
 <tbody>
@@ -870,5 +947,5 @@ available_stock = opening_stock + order_qty
 </table></div>
 <p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>1.3</mn></mrow></math>与<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>1.1</mn></mrow></math>的平均MAE相差约0.003件，前两期前者较低，第三期后者较低。原方案保留<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>1.1</mn></mrow></math>，这些参数对照单独记录，便于查看各期差异。</p>
 <p>数据来源：<a href="https://www.kaggle.com/competitions/m5-forecasting-accuracy">Kaggle M5 Forecasting</a>、<a href="https://github.com/Mcompetitions/M5-methods">M5方法资料</a>、<a href="https://github.com/Nixtla/m5-forecasts/tree/main/datasets">公开数据镜像</a>。需要复核描述统计时，可查<a href="../assets/blog/m5-demand-planning/reports/research-rebuild-20261211/full_period_checks.json">全日期范围核对</a>、<a href="../assets/blog/m5-demand-planning/reports/research-rebuild-20261211/full_frequency_continuous.csv">销售频率分布</a>、<a href="../assets/blog/m5-demand-planning/reports/research-rebuild-20261211/full_target_distribution.csv">完整目标分布</a>、<a href="../assets/blog/m5-demand-planning/reports/research-rebuild-20261211/full_zero_by_date.csv">逐日零值变化</a>、<a href="../assets/blog/m5-demand-planning/reports/research-rebuild-20261211/annual-backtests/dates.csv">13期评价日期</a>和<a href="../assets/blog/m5-demand-planning/reports/research-rebuild-20261211/annual-backtests/metrics.csv">逐期模型结果</a>。</p>
-<p>组合预测的思路参见 <a href="https://otexts.com/fpp3/combinations.html">Forecasting: Principles and Practice，第13.4节</a>。本次权重按MAE选择，搜索与精确解见<a href="../assets/blog/m5-demand-planning/reports/blend-weight-refinement-20261212/weight_comparison.csv">权重比较表</a>。新版<a href="../assets/blog/m5-demand-planning/reports/revised-study-20261212/model_by_date.csv">预测误差表</a>、<a href="../assets/blog/m5-demand-planning/reports/revised-study-20261212/planning_summary.csv">库存汇总表</a>和<a href="../assets/blog/m5-demand-planning/reports/revised-study-20261212/forward_calibration.csv">误差校准对照</a>可用于复算正文结果。</p>
+<p>组合预测的思路参见 <a href="https://otexts.com/fpp3/combinations.html">Forecasting: Principles and Practice，第13.4节</a>。本次权重按MAE选择，搜索与精确解见<a href="../assets/blog/m5-demand-planning/reports/blend-weight-refinement-20261212/weight_comparison.csv">权重比较表</a>。不同历史窗口长度在七个共同预测日期上的逐项结果见<a href="../assets/blog/m5-demand-planning/reports/application-portfolio-20261215/weight-history.csv">窗口敏感度数据</a>。<a href="../assets/blog/m5-demand-planning/reports/application-portfolio-20261215/stock-by-volume.csv">分组备货明细</a>、<a href="../assets/blog/m5-demand-planning/reports/revised-study-20261212/model_by_date.csv">预测误差表</a>、<a href="../assets/blog/m5-demand-planning/reports/revised-study-20261212/planning_summary.csv">库存汇总表</a>和<a href="../assets/blog/m5-demand-planning/reports/revised-study-20261212/forward_calibration.csv">误差校准对照</a>可用于复算正文结果。</p>
 </div>
