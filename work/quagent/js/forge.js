@@ -2220,7 +2220,7 @@ function buildBriefPrompt() {
     "要求：",
     "1. 只能引用上面出现的表和列，不能编造。",
     "2. 能判断的填进 fields；无法从数据判断的，fields 里留空字符串，并写进 needs_input。",
-    "3. evidence 每条写清 field、type（schema/data/external/assumption）、ref、note；schema 的 ref 用 表.列。",
+    "3. evidence 每条写清 field、type（user/schema/data/external/assumption）、ref、note；用户提出的任务用 type=user、ref=用户任务。schema 的 ref 用 表.列。external 只用于有明确 HTTP(S) 网址的外部来源，无法提供依据时标为 assumption。",
     "4. needs_input 每条写清 field 和 question，用一句话问用户。",
     "5. 只返回 JSON，不要 Markdown 围栏。",
     "",
@@ -2234,11 +2234,20 @@ function extractJson(text) {
   if (start === -1 || end <= start) throw Error("没有找到 JSON 对象");
   return raw.slice(start, end + 1);
 }
+// Older responses sometimes classified the user's own task as an external source.
+function normalizeEvidence(item) {
+  const ref = String(item.ref ?? "").trim();
+  const taskSource = /^(?:用户(?:任务|输入|需求|问题|描述|指令|提供的任务)|user[ _-]?(?:task|input|request|prompt))$/i;
+  if (item.type === "external" && taskSource.test(ref)) {
+    return { ...item, type: "user", ref: "用户任务" };
+  }
+  return { ...item, ref };
+}
 function validateEvidence(evidence) {
   const problems = [];
   for (const item of evidence) {
     if (!item || typeof item !== "object") continue;
-    if (!["schema", "data", "external", "assumption"].includes(item.type)) {
+    if (!["user", "schema", "data", "external", "assumption"].includes(item.type)) {
       problems.push(`未知证据类型「${item.type}」`);
       continue;
     }
@@ -2247,7 +2256,14 @@ function validateEvidence(evidence) {
       const found = schema.find((t) => t.name === table);
       if (!found || (column && !found.columns.some((c) => c.name === column))) problems.push(`证据指向不存在的表或列：${item.ref}`);
     }
-    if (item.type === "external" && item.ref && !/^https?:\/\//i.test(item.ref)) problems.push(`外部证据不是链接：${item.ref}`);
+    if (item.type === "external") {
+      try {
+        const url = new URL(item.ref);
+        if (!["http:", "https:"].includes(url.protocol)) throw Error();
+      } catch {
+        problems.push(`外部证据缺少有效网址：${item.ref || item.field}。请补充链接，或将未核实的推断标为 assumption`);
+      }
+    }
   }
   return problems;
 }
@@ -2260,9 +2276,9 @@ function applyBrief(data, source) {
     if (!fields[label].trim() && !needs.some((n) => n.field === label)) empty.push(label);
   }
   if (empty.length) throw Error(`这些栏既没填也没标待确认：${empty.join("、")}`);
-  const evidence = Array.isArray(data.evidence) ? data.evidence.filter((e) => e && e.field) : [];
+  const evidence = Array.isArray(data.evidence) ? data.evidence.filter((e) => e && e.field).map(normalizeEvidence) : [];
   const problems = validateEvidence(evidence);
-  if (problems.length) throw Error(problems.slice(0, 3).join("；"));
+  if (problems.length) throw Error([...new Set(problems)].slice(0, 3).join("；"));
   for (const [id, label] of businessFields) $(id).value = fields[label] || "";
   briefDraft = {
     task: $("brief-task").value.trim(),

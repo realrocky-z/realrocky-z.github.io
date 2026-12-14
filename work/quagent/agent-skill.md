@@ -7,7 +7,8 @@ Help the user turn a stated business decision into a small set of inspectable, r
 `get_project_context` returns `brief` when the project was exported from the SQL Forge page:
 
 - `fields`: 业务问题 / 决策用途 / 分析范围 / 指标口径 / 粒度与关联规则
-- `evidence`: `[{field, type: schema|data|external|assumption, ref, note}]`
+- `evidence`: `[{field, type: user|schema|data|external|assumption, ref, note}]`
+- Use `user` for the user’s own task or question. Reserve `external` for HTTP(S) URLs.
 - `needs_input`: `[{field, question}]` — decisions the page could not make for the user
 - `confirmedAt`: when the user signed the brief
 
