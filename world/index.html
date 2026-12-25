@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruihong · A little world</title>
+<style>
+body{margin:0;background:#d9e5cc;color:#503829;font:15px system-ui;overflow:hidden}
+canvas{display:block;cursor:crosshair;touch-action:none}
+header{position:absolute;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+header{top:4%}
+h1{font:italic clamp(24px,4vw,48px) Georgia;margin:5px 0}small{letter-spacing:3px;font-size:10px}
+button,a,dialog{pointer-events:auto;color:inherit;background:#fffaf0eF;border:0;border-radius:24px;padding:11px 16px;text-decoration:none;box-shadow:0 5px 16px #68432318}
+button,a{cursor:pointer}button:hover,a:hover{background:#476858;color:white}
+dialog{width:min(330px,75vw);padding:26px;line-height:1.7}dialog::backdrop{background:#472d222e}
+#score{position:fixed;right:5%;bottom:5%;background:#fff9e9;border-radius:32px;padding:10px 18px;font:bold 17px system-ui;box-shadow:0 3px 12px #49391628;pointer-events:none}
+#score span{color:#e4900b;margin-right:7px}
+#action{position:fixed;transform:translate(-50%,-100%);white-space:nowrap;background:#284d42;color:white;border:1px solid #ffffff80;font-size:15px;padding:12px 20px}
+#action:hover{background:#416f59}
+#action:after{content:'';position:absolute;left:50%;bottom:-7px;border:8px solid transparent;border-top-color:#284d42;border-bottom:0;transform:translateX(-50%)}
+.spark{position:fixed;pointer-events:none;color:#ffcf34;font:40px/1 system-ui;text-shadow:0 0 8px white,0 0 19px gold;z-index:2}
+dialog{width:min(410px,78vw);max-height:78dvh}
+dialog h2{margin:6px 0}
+#items{display:grid;gap:7px;margin:16px 0}
+#items a{background:#f2e8d6;border-radius:12px;display:flex;justify-content:space-between;gap:10px;align-items:center;box-shadow:none;font-size:14px}
+#items a:hover,dialog button{background:#31584a;color:white}
+#items a:after{content:'↗'}
+@media(max-width:560px){header small{display:none}header a{font-size:12px;padding:9px}h1{font-size:21px}}
+header div{transition:color 1.2s}
+.night header div{color:#fff2cf;text-shadow:0 2px 9px #0d1c31}
+#dusk{position:fixed;inset:0;pointer-events:none;opacity:0;text-align:center;color:#fff6d9;background:linear-gradient(transparent 49%,#08162dba);text-shadow:0 2px 12px #071528}
+#dusk div{position:absolute;bottom:11%;width:100%}
+@media(max-height:520px){#dusk strong{font-size:27px!important;margin:3px 0!important}#dusk div{bottom:6%}}
+#dusk strong{display:block;font:clamp(28px,5vw,64px) Georgia;letter-spacing:.04em;margin:10px 0}
+#dusk small{color:#ffe39b;letter-spacing:.36em}
+#dusk small:before,#dusk small:after{content:"";display:inline-block;width:9vw;height:1px;background:currentColor;vertical-align:middle;margin:0 14px}
+#dusk em{display:block;font:italic clamp(16px,2vw,21px) Georgia;padding:0 7%}
+.night #dusk{animation:reveal 6s .6s both}
+@keyframes reveal{0%,100%{opacity:0}22%,78%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.night #dusk{animation-timing-function:steps(1,end)}}
+</style>
+<header><div><small>RUIHONG ZHONG · A LITTLE WORLD</small><h1>The Open Garden</h1></div><a href="../index.html">Home ↗</a></header>
+<aside id="dusk" aria-hidden="true"><div><small>✦  NIGHTFALL  ✦</small>
+<strong>The Firefly Hour</strong><em>Three stars gathered. A thousand tiny lights answer.</em></div></aside>
+<output id="score" aria-label="Stars collected" aria-live="polite"><span>★</span><b>0/3</b></output>
+<button id="action" hidden></button>
+<dialog id="card"><small>ALONG THE WAY</small><h2></h2><nav id="items"></nav><button onclick="card.close()">Keep exploring</button></dialog>
+<script src="../js/config.js"></script><script src="three.min.js"></script><script src="study.js"></script>
+

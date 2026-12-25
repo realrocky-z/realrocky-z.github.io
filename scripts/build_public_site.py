@@ -35,6 +35,10 @@ for p in OUT.rglob('*'):
     text=p.read_text(encoding='utf-8')
     text,n=pattern.subn('[local-path-removed]',text)
     if n:p.write_text(text,encoding='utf-8');count+=n
+# Copy the reviewed game bundle intact, excluding local development dependencies.
+(OUT/'world').mkdir()
+for name in ('index.html', 'study.js', 'three.min.js', 'three.LICENSE.txt'):
+    shutil.copy2(ROOT/'world'/name, OUT/'world'/name)
 # Content-version local JS/CSS references so a new HTML cannot reuse stale assets.
 import hashlib
 from urllib.parse import urlsplit
