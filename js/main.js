@@ -6,7 +6,7 @@
     var name = welcome.querySelector('.welcome-name');
     if (name) name.textContent = CONFIG.name;
     welcome.hidden = false;
-    button.focus();
+    welcome.querySelector('.garden-button').focus();
     button.addEventListener('click', function () {
         welcome.classList.add('is-leaving');
         window.setTimeout(function () {

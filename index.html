@@ -16,10 +16,13 @@
             <div class="welcome-mark" aria-hidden="true"></div>
             <h2 id="welcome-title">Welcome to<br>my homepage</h2>
             <p class="welcome-name">Ruihong Zhong</p>
-            <button class="enter-button" id="enter-home" type="button" aria-label="Enter homepage" title="Enter homepage">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
-            </button>
-            <p class="welcome-hint">Enter</p>
+            <div class="welcome-actions">
+                <a class="garden-button" href="world/index.html">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 21v-7C12 6 4 7 2 6c0 6 3 10 10 8Zm0-2C11 6 16 3 22 3c0 7-4 10-10 9Z"/></svg>
+                    Explore My Garden
+                </a>
+                <button class="enter-button" id="enter-home" type="button">Enter <span aria-hidden="true">→</span></button>
+            </div>
         </div>
     </div>
 
@@ -47,7 +50,6 @@
                 <div class="research-line" id="home-research" aria-label="Research fields"></div>
                 <div class="home-experience" id="home-experience"></div>
                 <div class="home-links" id="home-links"></div>
-                <a href="world/index.html" style="display:inline-block;margin:1rem 0;padding:.7em 1.25em;background:#31584a;color:#fff9e9;border-radius:2em;text-decoration:none">Explore the Open Garden ↗</a>
             </div>
         </section>
 
