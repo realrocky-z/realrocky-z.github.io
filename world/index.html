@@ -5,6 +5,7 @@
 <style>
 body{margin:0;background:#d9e5cc;color:#503829;font:15px system-ui;overflow:hidden}
 canvas{display:block;cursor:crosshair;touch-action:none}
+canvas[hidden]{display:none}
 header{position:absolute;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 header{top:4%}
 h1{font:italic clamp(24px,4vw,48px) Georgia;margin:5px 0}small{letter-spacing:3px;font-size:10px}
@@ -26,22 +27,150 @@ dialog h2{margin:6px 0}
 @media(max-width:560px){header small{display:none}header a{font-size:12px;padding:9px}h1{font-size:21px}}
 header div{transition:color 1.2s}
 .night header div{color:#fff2cf;text-shadow:0 2px 9px #0d1c31}
-#dusk{position:fixed;inset:0;pointer-events:none;opacity:0;text-align:center;color:#fff6d9;background:linear-gradient(transparent 49%,#08162dba);text-shadow:0 2px 12px #071528}
-#dusk div{position:absolute;bottom:11%;width:100%}
-@media(max-height:520px){#dusk strong{font-size:27px!important;margin:3px 0!important}#dusk div{bottom:6%}}
-#dusk strong{display:block;font:clamp(28px,5vw,64px) Georgia;letter-spacing:.04em;margin:10px 0}
-#dusk small{color:#ffe39b;letter-spacing:.36em}
-#dusk small:before,#dusk small:after{content:"";display:inline-block;width:9vw;height:1px;background:currentColor;vertical-align:middle;margin:0 14px}
-#dusk em{display:block;font:italic clamp(16px,2vw,21px) Georgia;padding:0 7%}
-.night #dusk{animation:reveal 6s .6s both}
+.light-title{position:fixed;inset:0;pointer-events:none;opacity:0;text-align:center;color:#fff6d9;background:linear-gradient(transparent 49%,#08162dba);text-shadow:0 2px 12px #071528}
+.light-title div{position:absolute;bottom:11%;width:100%}
+@media(max-height:520px){.light-title strong{font-size:27px!important;margin:3px 0!important}.light-title div{bottom:6%}}
+.light-title strong{display:block;font:clamp(28px,5vw,64px) Georgia;letter-spacing:.04em;margin:10px 0}
+.light-title small{color:#ffe39b;letter-spacing:.36em}
+.light-title small:before,.light-title small:after{content:"";display:inline-block;width:9vw;height:1px;background:currentColor;vertical-align:middle;margin:0 14px}
+.light-title em{display:block;font:italic clamp(16px,2vw,21px) Georgia;padding:0 7%}
+.night #dusk,.daybreak #dawn{animation:reveal 6s .6s both}
+#dawn{background:linear-gradient(transparent 46%,#45250ad6);text-shadow:0 2px 12px #3b2109}
 @keyframes reveal{0%,100%{opacity:0}22%,78%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.night #dusk{animation-timing-function:steps(1,end)}}
+@media(prefers-reduced-motion:reduce){.night #dusk,.daybreak #dawn{animation-timing-function:steps(1,end)}}
+#host{position:fixed;transform:translate(-50%,-100%);background:#fff9e9;color:#274c40;white-space:nowrap;z-index:1}
+#host:after{content:'◆';position:absolute;left:46%;bottom:-10px;color:#fff9e9}
+#chat{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;background:none;padding:0;border:0;box-shadow:none}
+#chat::backdrop{background:linear-gradient(90deg,transparent 45%,#102d3555)}
+#choices{position:absolute;right:4%;top:50%;transform:translateY(-50%);display:grid;gap:8px;width:min(310px,36vw)}
+#choices button{background:#163e39cc;color:#fff8de;border:1px solid #fff6d266;backdrop-filter:blur(10px);text-align:left;padding:14px 20px}
+#choices button:hover,#choices button:focus-visible{background:#fff2ce;color:#264840}
+#voice{position:absolute;left:5%;bottom:7%;width:min(450px,46%);background:#122d2de3;padding:20px 24px;border-left:3px solid #ffd990;color:white;border-radius:5px;font:19px/1.4 Georgia;box-sizing:border-box}
+#voice b{display:block;color:#ffdc97;font:600 13px system-ui;margin-bottom:8px}
+#photo{width:min(600px,82vw,max(265px,calc(120dvh - 240px)));padding:16px;max-height:90dvh;background:#fff8e8}
+body:has(#photo[open]) #chat>*{visibility:hidden}
+#photo::backdrop{background:#102b33a6}
+#photo input{font:inherit;padding:10px;width:94%;border:1px solid #b59e80;border-radius:8px}
+#photo canvas{width:100%;height:auto;cursor:default;margin:10px 0}
+#photo a{display:inline-block;background:#31584a;color:white;margin-right:8px}
+@media(max-width:740px),(max-height:520px){
+ #choices{width:85%;top:auto;bottom:4%;transform:none;gap:4px}
+ #choices button{padding:9px 15px}
+ #voice{top:3%;bottom:auto;width:90%;font-size:16px;padding:10px 16px}
+}
+@media(max-height:520px){#choices{width:46%}#voice{width:40%}}
+#choices{transition:translate .58s cubic-bezier(.22,.7,.2,1),opacity .45s}
+#choices[inert]{translate:calc(100% + 6vw) 0;opacity:0;pointer-events:none}
+#chat{overflow:hidden;cursor:pointer}
+#voice{transition:width .5s}
+#chat[data-phase="goose"] #voice,#chat[data-phase="bear"] #voice{width:90%}
+#goodbye{position:fixed;transform:translate(-50%,-100%);max-width:210px;padding:12px 16px;border-radius:18px;background:#fff9e9;color:#224938;pointer-events:none;box-shadow:0 6px 18px #122d2d33;z-index:2}
+#goodbye:after{content:'';position:absolute;top:100%;left:46%;border:8px solid transparent;border-top-color:#fff9e9}
+#chat:is([data-phase="goose"],[data-phase="bear"]) #voice:after{content:'▾';position:absolute;right:14px;bottom:5px;color:#ffdc97}
+#finder{position:absolute;inset:0;background:#111c20;place-items:center;cursor:default}
+#finder:not([hidden]){display:grid}
+#finder div{position:relative;width:min(95vw,137dvh);color:white}
+#finder canvas{width:100%;height:auto;cursor:default}
+#finder div:before{content:'';position:absolute;inset:6%;border:2px solid white;mask:linear-gradient(90deg,black 8%,transparent 8% 92%,black 92%),linear-gradient(black 12%,transparent 12% 88%,black 88%);mask-composite:intersect}
+#finder div:after{content:'+';position:absolute;left:50%;top:50%;translate:-50% -50%;padding:12px 22px;border:2px solid #fffc;font:22px monospace}
+#finder:not([hidden]) div:after{animation:focusLock .7s forwards}
+#finder:not([hidden]):after{content:'';position:absolute;inset:0;background:white;opacity:0;animation:shutter .42s .88s}
+@keyframes focusLock{from{scale:1.7}to{scale:1;color:#bdffaf;border-color:#bdffaf}}
+@keyframes shutter{20%{opacity:.95}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#choices,#voice{transition:none}}
+#harvest{position:fixed;left:3%;top:20%;display:flex;align-items:center;gap:8px;z-index:3;user-select:none}
+#harvest[hidden]{display:none}
+#harvest output,#seed{display:grid;place-items:center;border-radius:12px;padding:3px 6px 6px;background:linear-gradient(#fff6c4,#f6d789);border:2px solid #71432a;box-shadow:0 4px 10px #20150866,inset 0 0 0 2px #fff7c9;color:#322516}
+#harvest output{font:bold 32px/1 Georgia,serif;text-shadow:0 2px white}
+#seed{background:linear-gradient(#ffffd2,#9cd688 74%,#fff6ce 75%);font:bold 18px/1 Georgia;touch-action:none;cursor:grab}
+#seed:disabled{filter:grayscale(1) brightness(.69);cursor:default}
+#harvest canvas{width:66px;height:66px;pointer-events:none}
+#ghost{position:fixed;width:76px;pointer-events:none;translate:-50% -85%;z-index:5}
+@media(max-width:600px){#harvest{top:13%;scale:.8;transform-origin:top left}}
+#sunrise{position:fixed;inset:0;pointer-events:none;background:linear-gradient(#ffe9ae,#ffd08055 60%,transparent);opacity:0}
+#seed{transition:filter .42s}
+.sun-trail{position:fixed;pointer-events:none;z-index:6;color:#fffbd2;text-shadow:0 0 5px #fff,0 0 13px #ffde47,0 0 20px #ffb91a;line-height:1}
+@media(prefers-reduced-motion:no-preference){
+ #harvest:not([hidden]) output{animation:unfold 1.1s .25s both}
+ #harvest:not([hidden]) #seed{animation:unfold 1.1s .65s both}
+ @keyframes unfold{from{opacity:0;transform:translate(-25px,8px) scale(.88)}to{opacity:1;transform:none}}
+}
+#chapter{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border-radius:0;padding:0;text-align:center;color:#fff5d6;background:radial-gradient(ellipse,#12233088,#040d1fbb);text-shadow:0 2px 15px #030915;display:grid;place-content:safe center;overflow:auto}
+#chapter:not([open]){display:none}
+#chapter article{padding:0 5vw}
+#chapter svg{display:block;margin:0 auto 12px;width:clamp(64px,15vh,135px);stroke:#ffdc86;fill:none;filter:drop-shadow(0 0 10px #ffcb55)}
+#chapter small{font:500 clamp(10px,1vw,14px) Georgia;letter-spacing:.33em;color:#ffdc90}
+#chapter small:before,#chapter small:after{content:'';display:inline-block;width:12vw;height:1px;background:linear-gradient(90deg,transparent,#ffdf94);margin:0 12px;vertical-align:middle}
+#chapter small:after{transform:rotate(180deg)}
+#chapter h2{font:normal clamp(32px,5.6vw,84px)/1.12 Georgia;margin:15px 0;text-wrap:balance}
+#chapter p{font:italic clamp(15px,1.6vw,23px)/1.45 Georgia;margin:0;text-wrap:balance}
+#chapter::backdrop{background:transparent}
+#chapter[open]{animation:chapterFade 1s both}
+@keyframes chapterFade{from{opacity:0}}
+#chapter footer{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px}
+#chapter button{border:1px solid #ffe5a5aa;background:#11253199;color:#fff5da;font:16px Georgia;padding:14px 22px}
+#chapter button:first-child{background:#ffe6a8;color:#392b18}
+#chapter button:hover{box-shadow:0 0 20px #ffe49b66}
+#chapter button:focus-visible{outline:2px solid white;outline-offset:3px}
+#revisit{position:fixed;bottom:5%;left:4%;color:#ffe6ae;background:#102a37c9;border:1px solid #ffe6ae66}
+@media(prefers-reduced-motion:no-preference){
+ #chapter footer{animation:offer 1s 2s both}
+ @keyframes offer{from{visibility:hidden;opacity:0;transform:translateY(10px)}to{visibility:visible}}
+}
+@media(prefers-reduced-motion:no-preference){
+ #chapter article{animation:chapterZoom 5.6s ease-out both}
+ #chapter svg{animation:solarSeal 2s ease-out both}
+ #chapter h2{animation:chapterText 1.6s .55s both}
+ #chapter p{animation:chapterText 1s 1.6s both}
+ @keyframes chapterZoom{from{transform:scale(.88)}to{transform:scale(1.03)}}
+ @keyframes solarSeal{from{stroke-dasharray:1 320;transform:rotate(-35deg)}to{stroke-dasharray:320 0;transform:none}}
+ @keyframes chapterText{from{opacity:0;transform:translateY(13px)}}
+}
 </style>
-<header><div><small>RUIHONG ZHONG · A LITTLE WORLD</small><h1>The Open Garden</h1></div><a href="../index.html">Home ↗</a></header>
-<aside id="dusk" aria-hidden="true"><div><small>✦  NIGHTFALL  ✦</small>
+<header><div><small>RUIHONG ZHONG · A LITTLE WORLD</small><h1>The Open Garden</h1></div>
+<a href="../index.html?garden=day" aria-label="Home" title="Home" style="display:grid;place-items:center;width:46px;height:46px;padding:0">
+ <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M2 11 12 3l10 8M5 9v11h5v-7h4v7h5V9"/>
+ </svg>
+</a></header>
+<div id="home-fade" hidden style="position:fixed;inset:0;z-index:20"></div>
+<aside id="dawn" class="light-title" aria-hidden="true"><div><small>✦  DAYBREAK  ✦</small>
+<strong>The Golden Hour</strong><em>Three sunflowers turn to the sky. Morning returns to the garden.</em></div></aside>
+<aside id="dusk" class="light-title" aria-hidden="true"><div><small>✦  NIGHTFALL  ✦</small>
 <strong>The Firefly Hour</strong><em>Three stars gathered. A thousand tiny lights answer.</em></div></aside>
 <output id="score" aria-label="Stars collected" aria-live="polite"><span>★</span><b>0/3</b></output>
+<button id="revisit" hidden>☀ Sunflowers</button>
+<dialog id="chapter" aria-labelledby="chapter-name">
+ <article>
+ <svg viewBox="0 0 120 120" aria-hidden="true">
+  <circle cx="60" cy="60" r="44" stroke-opacity=".55"/>
+  <circle cx="60" cy="60" r="32" stroke-width="5" stroke-dasharray="1 5.28"/>
+  <path d="M60 2L66 45 101 19 75 54 118 60 75 66 101 101 66 75 60 118 54 75 19 101 45 66 2 60 45 54 19 19 54 45Z" fill="#ffdf8726"/>
+  <circle cx="60" cy="60" r="14" fill="#ffdd82"/>
+ </svg>
+ <small>THE GARDEN · II</small>
+ <h2 id="chapter-name">A Sun Beneath the Stars</h2>
+ <p>Gather the fallen sunlight. Plant three sunflowers to bring back dawn.</p>
+ <footer><button id="plant">Plant Sunflowers</button><button id="stay">Stay in the Night</button></footer>
+ </article>
+</dialog>
+<div id="sunrise"></div>
+<div id="harvest" hidden>
+ <output aria-label="Sunlight"><b>0</b></output>
+ <button id="seed" disabled aria-label="Drag a sunflower to plant for 100 sunlight">100</button>
+</div>
 <button id="action" hidden></button>
+<button id="host" hidden>✦ Rocky Bear · Talk</button>
+<div id="goodbye" role="status" hidden></div>
+<dialog id="chat" aria-label="Talk to Rocky Bear">
+ <div id="voice" aria-live="polite"><b></b><span></span></div>
+ <div id="choices"></div>
+ <div id="finder" hidden><div><canvas width="1140" height="755"></canvas></div></div>
+</dialog>
+<dialog id="photo" aria-label="Garden postcard">
+ <label>Nickname <input maxlength="24" placeholder="Your name" autocomplete="off"></label>
+ <canvas width="1200" height="960"></canvas>
+ <a download="Ruihong-Garden.png">Save</a><button type="button">Back</button>
+</dialog>
 <dialog id="card"><small>ALONG THE WAY</small><h2></h2><nav id="items"></nav><button onclick="card.close()">Keep exploring</button></dialog>
 <script src="../js/config.js"></script><script src="three.min.js"></script><script src="study.js"></script>
-

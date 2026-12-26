@@ -329,3 +329,96 @@
     opacity: 1;
     transform: translateY(0) scale(1);
 }
+
+/* Final catch: a quiet, softly glowing invitation letter. */
+.goose-invite {
+    margin:auto;
+    outline:none;
+    width: min(470px, calc(100vw - 36px));
+    max-height: min(780px, calc(100dvh - 36px));
+    overflow: auto;
+    border: 0;
+    padding: 0;
+    color: #44362c;
+    background: transparent;
+}
+.goose-invite[open] { animation: inviteArrive 1.1s cubic-bezier(.2,.75,.2,1) both; }
+.goose-invite::backdrop {
+    background: rgba(20, 25, 31, 0);
+    backdrop-filter: blur(0);
+    animation: inviteDusk 1.5s ease forwards;
+}
+.goose-arrival {
+    min-height: 144px;
+    padding: 22px 20px 17px;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 11px;
+    color: #fff6dc;
+    text-align: center;
+    opacity: 0;
+    animation: gooseAppears 1.4s .45s ease forwards;
+}
+.goose-arrival > span {
+    display: block;
+    font-size: 48px;
+    line-height: 1;
+    filter: drop-shadow(0 5px 14px #f4cb8d90);
+    animation: gooseFloat 3.2s ease-in-out infinite;
+}
+.goose-arrival h2 {
+    text-wrap:balance;
+    margin: 0;
+    font: 500 clamp(19px, 4vw, 26px)/1.35 Georgia, serif;
+    text-shadow: 0 2px 15px #f7d8a888;
+}
+.goose-letter {
+    position: relative;
+    margin: 0 18px 26px;
+    padding: 25px clamp(22px, 7vw, 42px) 28px;
+    border: 1px solid #fff3d5;
+    border-radius: 4px;
+    background: linear-gradient(145deg, #fffdf4, #f7edda 68%, #f2e5cf);
+    box-shadow: 0 16px 70px #f7d58d20, inset 0 0 34px #d8b98120;
+    animation: letterReveal 1.1s 1.65s both, letterGlow 3.8s 2.75s ease-in-out infinite;
+}
+.goose-postmark {
+    padding-bottom: 13px;
+    border-bottom: 1px solid #bfa98199;
+    color: #85745d;
+    text-align: center;
+    font: 600 10px/1.5 system-ui,sans-serif;
+    letter-spacing: .15em;
+}
+.goose-letter > p { margin: 17px 0 0; font: 16px/1.7 Georgia,serif; }
+.goose-letter > p.goose-note { color: #554739; }
+.goose-letter > p.goose-signature { margin-top: 15px; text-align: right; font-style: italic; color: #795d43; }
+.goose-reply { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:12px; margin-top:22px; }
+.goose-reply a,.goose-reply button {
+    min-height:43px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:0 18px;
+    border-radius:24px;
+    font:600 14px system-ui,sans-serif;
+    text-decoration:none;
+    cursor:pointer;
+}
+.goose-reply a { border:1px solid #315c47; color:#fff9ec; background:#315c47; box-shadow:0 4px 16px #315c4730; }
+.goose-reply a:hover { background:#234936; }
+.goose-reply button { border:1px solid #c9bca8; color:#746758; background:#ffffff60; }
+.goose-reply button:hover { background:#fffdf5; }
+.goose-reply :focus-visible { outline:2px solid #906736; outline-offset:3px; }
+@keyframes inviteDusk { to { background:rgba(16,19,27,.76); backdrop-filter:blur(3px); } }
+@keyframes inviteArrive { from { opacity:0; transform:translateY(16px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes gooseAppears { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes gooseFloat { 0%,100% { transform:translateY(0) rotate(-2deg); } 50% { transform:translateY(-5px) rotate(2deg); } }
+@keyframes letterReveal { from { visibility:hidden; opacity:0; transform:translateY(18px) scale(.98); } to { visibility:visible; opacity:1; transform:translateY(0) scale(1); } }
+@keyframes letterGlow { 0%,100% { box-shadow:0 16px 70px #f7d58d20,inset 0 0 34px #d8b98120; } 50% { box-shadow:0 16px 82px #ffe7ae48,inset 0 0 44px #edd8ac35; } }
+@media (prefers-reduced-motion:reduce) {
+    .goose-invite::backdrop { background:rgba(16,19,27,.76); }
+    .goose-invite[open],.goose-invite::backdrop,.goose-arrival,.goose-letter { animation:none; opacity:1; }
+    .goose-arrival > span { animation:none; }
+}

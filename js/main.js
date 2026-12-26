@@ -2,6 +2,7 @@
 (function () {
     var welcome = document.getElementById('welcome');
     var button = document.getElementById('enter-home');
+    if (document.documentElement.classList.contains('from-garden')) return;
     if (!welcome || !button || (location.hash && location.hash !== '#home')) return;
     var name = welcome.querySelector('.welcome-name');
     if (name) name.textContent = CONFIG.name;

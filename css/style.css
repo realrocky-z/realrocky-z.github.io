@@ -19,6 +19,20 @@
 }
 
 /* ===== Reset ===== */
+:root.moonlit {
+    color-scheme: dark;
+    --color-bg:#121d2c; --color-surface:#1d3041; --color-text:#fff2d9;
+    --color-text-mid:#d2dedf; --color-text-muted:#adc2cc;
+    --color-accent:#f7c582; --color-accent-dim:#ffd59e;
+    --color-border:#385165; --color-tag-bg:#263f4b;
+}
+.moonlit .navbar { background:#121d2ced; }
+.moonlit .welcome { background:radial-gradient(ellipse at center,#213d49,#101929 75%); }
+.moonlit .welcome::before,.moonlit .welcome::after { border-color:#f7d39026; }
+.moonlit .enter-button { color:#ffe5bd; }
+.moonlit .enter-button:hover { background:#304557; }
+.moonlit .welcome-actions .garden-button { background:#366c59; box-shadow:0 0 22px #ffe29533; }
+.moonlit .btn-download:hover { color:#122635; }
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 body {
@@ -56,7 +70,23 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
     font-style: italic;
     color: var(--color-text);
 }
-.nav-tabs { display: flex; gap: 4px; }
+.nav-tabs { display: flex; gap: 4px; margin-left:auto; }
+.reading-control { position:relative; display:grid; place-items:center; flex:none; width:36px; height:36px; margin-left:10px; border:1px solid var(--color-border); border-radius:50%; color:var(--color-text-mid); background:var(--color-surface); }
+.reading-control:hover,.reading-control:focus-within,.moonlit .reading-control { color:var(--color-accent); background:var(--color-tag-bg); }
+.reading-control:focus-within { outline:2px solid var(--color-accent); }
+#reading-mode { padding:0; cursor:pointer; }
+@media (prefers-reduced-motion:no-preference) {
+    .from-garden::after { content:''; position:fixed; inset:0; z-index:2000; background:var(--color-bg); pointer-events:none; animation:home-reveal .72s ease-out forwards; }
+    @keyframes home-reveal { to { opacity:0; } }
+}
+.reading-control svg > * { display:none; }
+[data-reading="day"] .reading-control .sun,[data-reading="night"] .reading-control .moon { display:block; }
+@media(max-width:500px) {
+    .navbar .nav-brand { display:none; }
+    .navbar .nav-tabs { margin:0; gap:0; }
+    .navbar .nav-tab { padding-inline:clamp(4px,1.6vw,8px); }
+    .reading-control { margin-left:2px; }
+}
 .nav-tab {
     padding: 6px 16px;
     font-size: 0.875rem;

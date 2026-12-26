@@ -138,7 +138,7 @@
     var gloveExpire  = null;
 
     var catchCount   = 0;
-    var MAX_CATCHES  = 10;
+    var MAX_CATCHES  = 3;
 
     // ================================================================
     //  TOGGLE LOGIC
@@ -188,11 +188,15 @@
         toggleLabel.classList.remove('stage-1', 'stage-2');
     }
 
-    function showToast() {
+    var toastTimer;
+    toggleToast.setAttribute('role', 'status');
+    function showToast(message) {
+        clearTimeout(toastTimer);
+        toggleToast.textContent = message || '嘿嘿，并没有';
         toggleToast.classList.add('show');
-        setTimeout(function () {
+        toastTimer = setTimeout(function () {
             toggleToast.classList.remove('show');
-        }, 2000);
+        }, message ? 5000 : 2000);
     }
 
     function activateGoose() {
@@ -200,6 +204,7 @@
         catchCount = 0;
         toggle.classList.add('active');
         toggleLabel.textContent = '已召唤';
+        showToast('抓住大鹅 ' + MAX_CATCHES + ' 次，有惊喜！');
         resetToggleLabel();
 
         goose.classList.add('active');
@@ -386,29 +391,45 @@
         // Dramatic feather burst
         spawnFeathers(24);
 
-        // Initial "HONK!" then switch to ending text
-        showSpeech('caught', true);
-        setTimeout(function () {
-            speech.classList.remove('show');
-            speechSeq++;
-            var seq = speechSeq;
-            setTimeout(function () {
-                if (seq !== speechSeq) return;
-                var endings = ['鹅已经被抓完了...', '鹅累了，休息一下吧......'];
-                speech.textContent = endings[Math.floor(Math.random() * endings.length)];
-                speech.classList.add('show');
-            }, 150);
-        }, 1200);
+        speech.textContent = 'You caught me!';
+        speech.classList.add('show');
+        catchTimer = setTimeout(inviteToGarden, 650);
+    }
 
-        // Fade out goose
-        setTimeout(function () {
-            goose.classList.add('fading-out');
-        }, 3000);
-
-        // Full reset after fade completes
-        setTimeout(function () {
-            resetAll();
-        }, 5000);
+    function inviteToGarden() {
+        resetAll();
+        const invite = document.createElement('dialog');
+        invite.className = 'goose-invite';
+        invite.setAttribute('aria-labelledby', 'goose-line');
+        invite.innerHTML = `
+            <div class="goose-arrival">
+                <span aria-hidden="true">${GOOSE_EMOJI}</span>
+                <h2 id="goose-line" aria-live="polite">“You caught me! Let’s visit Ruihong’s garden.”</h2>
+            </div>
+            <section class="goose-letter">
+                <div class="goose-postmark">THE OPEN GARDEN &nbsp; ✦ &nbsp; GOOSE POST</div>
+                <p>Dear friend,</p>
+                <p class="goose-note" aria-live="polite">You caught me three times! Now it’s my turn to lead the way. Follow me past the trees, where three stars are hiding in the grass.</p>
+                <p class="goose-signature">Yours, the Goose</p>
+                <div class="goose-reply">
+                    <a href="world/index.html">Enter the Garden</a>
+                    <button type="button">Exit</button>
+                </div>
+            </section>`;
+        const leave = invite.querySelector('button');
+        let askedAgain = false;
+        leave.onclick = function () {
+            if (askedAgain) return invite.close();
+            askedAgain = true;
+            invite.querySelector('h2').textContent = '“One little detour?”';
+            invite.querySelector('.goose-note').textContent =
+                'I almost forgot! Find all three stars and the fireflies come out. Shall we stay for the lights?';
+            leave.textContent = 'Exit anyway';
+        };
+        invite.querySelector('a').onclick = () => invite.close();
+        invite.onclose = () => invite.remove();
+        document.body.appendChild(invite);
+        invite.showModal();
     }
 
     function resetAll() {

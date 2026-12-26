@@ -4,6 +4,51 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Personal Site</title>
+    <script>
+    const returning = new URLSearchParams(location.search).get('garden');
+    if (returning === 'day' || returning === 'night') document.documentElement.classList.add('from-garden');
+    function applyReadingMode(mode) {
+        mode = mode || 'day';
+        const dark = mode === 'night';
+        document.documentElement.dataset.reading = mode;
+        document.documentElement.classList.toggle('moonlit', dark);
+        const button = document.getElementById('reading-mode');
+        if (button) {
+            button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+            button.setAttribute('aria-label',button.title);
+        }
+    }
+    function gardenTheme() {
+        let mode = new URLSearchParams(location.search).get('garden');
+        try {
+            if (mode === 'day' || mode === 'night') {
+                localStorage.setItem('garden.light', mode);
+                localStorage.removeItem('reading.mode');
+                history.replaceState(null, '', location.pathname + location.hash);
+            } else {
+                const saved = localStorage.getItem('reading.mode');
+                mode = saved === 'night' || saved === 'day' ? saved : localStorage.getItem('garden.light');
+            }
+        } catch {}
+        applyReadingMode(mode);
+    }
+    gardenTheme();
+    addEventListener('pageshow', gardenTheme);
+    addEventListener('storage', e => {
+        if (e.key === 'garden.light') {
+            localStorage.removeItem('reading.mode');
+            applyReadingMode(e.newValue);
+        } else if (e.key === 'reading.mode') gardenTheme();
+    });
+    addEventListener('DOMContentLoaded', () => {
+        gardenTheme();
+        document.getElementById('reading-mode').onclick = () => {
+            const mode = document.documentElement.classList.contains('moonlit') ? 'day' : 'night';
+            applyReadingMode(mode);
+            try { localStorage.setItem('reading.mode', mode); } catch {}
+        };
+    });
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -34,6 +79,12 @@
             <li><button class="nav-tab" data-page="work">Workshop</button></li>
             <li><button class="nav-tab" data-page="blog">Blog</button></li>
         </ul>
+        <button class="reading-control" id="reading-mode" type="button" aria-label="Reading mode">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" aria-hidden="true">
+                <path class="moon" d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/>
+                <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+            </svg>
+        </button>
     </nav>
 
     <main class="pages-container">
