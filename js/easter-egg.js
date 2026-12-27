@@ -426,7 +426,9 @@
                 'I almost forgot! Find all three stars and the fireflies come out. Shall we stay for the lights?';
             leave.textContent = 'Exit anyway';
         };
-        invite.querySelector('a').onclick = () => invite.close();
+        const entry = invite.querySelector('a');
+        entry.href = 'world/index.html?goose=' + (document.documentElement.classList.contains('moonlit') ? 'night' : 'day');
+        entry.onclick = () => invite.close();
         invite.onclose = () => invite.remove();
         document.body.appendChild(invite);
         invite.showModal();

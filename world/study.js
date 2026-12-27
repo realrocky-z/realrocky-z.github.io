@@ -332,7 +332,7 @@ r.domElement.onpointerdown=e=>{
  mark()
 }
 const movement=e=>({ArrowUp:'KeyW',ArrowDown:'KeyS',ArrowLeft:'KeyA',ArrowRight:'KeyD'}[e.code]||e.code)
-onkeydown=e=>{if(chapter.open||dragging!==null||dawn||chat.open)return
+onkeydown=e=>{if(sunMenu.open||chapter.open||dragging!==null||dawn||chat.open)return
  if(e.code==="KeyE"&&!e.repeat&&!host.hidden)return talk()
  if(e.code==="KeyE"&&!e.repeat&&!action.hidden)return openSpot(nearby);
  if(!card.open&&/^Key[WASD]$/.test(movement(e))){keys.add(movement(e));wake();pending=-1}}
@@ -717,8 +717,13 @@ function syncGarden(){
  }catch{}
 }
 function beginNight(saved){
- night=true;delay=7+Math.random()*4;nextDrop=0
+ night=true;delay=learned?0:7+Math.random()*4;nextDrop=0
+ sunriseText.textContent=originalSunrise
+ updateSunButton()
+ if(learned)score.hidden=true
  document.body.classList.remove('daybreak')
+ document.querySelector('#dawn small').textContent='✦  DAYBREAK  ✦'
+ document.querySelector('#dawn strong').textContent='The Golden Hour'
  document.body.classList.add('night')
  // Resume a night with the same purchasing power, but no pre-planted flowers.
  const spent=(saved?.planted?.filter(Boolean).length||0)*price
@@ -777,6 +782,7 @@ async function bankSun(position){
   await Promise.all(flights)
  }
  flying--
+ if(!planting||dawn)return
  energy+=50
  syncGarden()
  if(!reduced.matches){
@@ -786,11 +792,23 @@ async function bankSun(position){
 }
 const chapter=document.querySelector('#chapter')
 const revisit=document.querySelector('#revisit')
-let planting=false
+let planting=false,learned=false
+const sunMenu=document.querySelector('#sun-menu')
+const sunriseText=document.querySelector('#dawn em')
+const originalSunrise=sunriseText.textContent
+function updateSunButton(){
+ revisit.hidden=!learned
+ revisit.disabled=!night||!!dawn
+}
+function rememberChapter(){
+ learned=true
+ try{localStorage.setItem('garden.chapterSeen','yes')}catch{}
+ updateSunButton()
+}
 function offerSunflowers(){
  keys.clear();waypoints.length=0;dest.copy(goose.position);marker.visible=false
  pending=-1;approach=false
- revisit.hidden=true
+ rememberChapter()
  chapter.showModal()
 }
 let folding=false
@@ -826,7 +844,7 @@ async function chooseSunflowers(play){
  }
  chapter.close()
  planting=play
- revisit.hidden=play
+ updateSunButton()
  if(play){
   harvest.hidden=false
   nextDrop=reduced.matches?0:1.8
@@ -835,7 +853,28 @@ async function chooseSunflowers(play){
 chapter.oncancel=e=>{e.preventDefault();chooseSunflowers(false)}
 document.querySelector('#plant').onclick=()=>chooseSunflowers(true)
 document.querySelector('#stay').onclick=()=>chooseSunflowers(false)
-revisit.onclick=offerSunflowers
+revisit.onclick=()=>{
+ if(!night||dawn||dragging!==null)return
+ keys.clear()
+ document.querySelector('#grow').textContent=planting?'Continue Planting':'Plant Sunflowers'
+ sunMenu.showModal()
+}
+document.querySelector('#keep').onclick=()=>sunMenu.close()
+document.querySelector('#grow').onclick=()=>{
+ sunMenu.close()
+ planting=true;harvest.hidden=false
+ nextDrop=reduced.matches?0:1.8
+}
+document.querySelector('#skip').onclick=()=>{
+ sunMenu.close()
+ planting=false;harvest.hidden=true
+ drops.forEach(removeDrop)
+ energy=0
+ field.copy(goose.position)
+ dawn=2.3
+ sunriseText.textContent='A pale sky, a quiet path. Morning returns to the garden.'
+ updateSunButton()
+}
 function sunshine(){
  const m=new T.Sprite(sunPaint)
  m.scale.setScalar(1.05)
@@ -900,14 +939,14 @@ seed.onpointerup=e=>{
  dest.copy(goose.position)
  energy-=price;bed.flower.visible=true;bed.flower.scale.setScalar(.05)
  if(beds.every(b=>b.flower.visible)){
-  field.copy(bed.pot.position);dawn=.001;harvest.hidden=true
+  field.copy(bed.pot.position);dawn=.001;harvest.hidden=true;updateSunButton()
   drops.forEach(removeDrop)
  }
  syncGarden()
 }
 function cycle(dt,p){
  if(!night)return
- const paused=chapter.open||dragging!==null||chat.open||card.open||document.hidden
+ const paused=sunMenu.open||chapter.open||dragging!==null||chat.open||card.open||document.hidden
  if(!paused&&!dawn){
   if(delay>0){
    delay-=dt
@@ -941,16 +980,33 @@ function cycle(dt,p){
   gems.forEach(m=>m.visible=true)
   lights.forEach(m=>{m.position.y=.17;m.material.emissive.setHex(0)})
   scene.children[0].color.copy(daylight);sun.intensity=2.1
+  updateSunButton()
   document.body.classList.add('daybreak')
   syncGarden()
  }
 }
+// The invitation carries the reading mode even when file URLs have separate storage.
+const entryMode=new URLSearchParams(location.search).get('goose')
+let previousMode='day',savedBeds=null
 try{
- if(localStorage.getItem('garden.light')==='night'){
-  found=3;gems.forEach(m=>m.visible=false);score.querySelector('b').textContent='3/3'
-  beginNight(JSON.parse(localStorage.getItem('garden.beds')||'null'))
- }
+ learned=localStorage.getItem('garden.chapterSeen')==='yes'
+ previousMode=localStorage.getItem('garden.light')||'day'
+ savedBeds=JSON.parse(localStorage.getItem('garden.beds')||'null')
 }catch{}
+updateSunButton()
+if(entryMode==='night'||(!entryMode&&previousMode==='night')){
+ found=3;gems.forEach(m=>m.visible=false);score.querySelector('b').textContent='3/3'
+ beginNight(previousMode==='night'?savedBeds:null)
+}else if(entryMode==='day'&&previousMode==='night'){
+ document.querySelector('#dawn small').textContent='✦  SECRET DISCOVERED  ✦'
+ document.querySelector('#dawn strong').textContent='The Reading Light'
+ sunriseText.textContent='Rocky Bear: “You turned on the sun from the homepage? Don’t tell the sunflowers!”'
+ document.body.classList.add('daybreak')
+ syncGarden()
+}
+if(entryMode){
+ try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
+}
 
 const clock=new T.Clock()
 function resize(){

@@ -126,6 +126,10 @@ body:has(#photo[open]) #chat>*{visibility:hidden}
  @keyframes solarSeal{from{stroke-dasharray:1 320;transform:rotate(-35deg)}to{stroke-dasharray:320 0;transform:none}}
  @keyframes chapterText{from{opacity:0;transform:translateY(13px)}}
 }
+#revisit:disabled{filter:grayscale(1);background:#465158ba;color:#dadada;cursor:default}
+#sun-menu{position:fixed;inset:auto auto calc(5% + 54px) 4%;margin:0;width:min(260px,76vw);background:#112730ef;color:#ffe6ae;padding:18px}
+#sun-menu button{display:block;width:100%;margin-top:8px}
+#sun-menu::backdrop{background:#07152833}
 </style>
 <header><div><small>RUIHONG ZHONG · A LITTLE WORLD</small><h1>The Open Garden</h1></div>
 <a href="../index.html?garden=day" aria-label="Home" title="Home" style="display:grid;place-items:center;width:46px;height:46px;padding:0">
@@ -139,7 +143,14 @@ body:has(#photo[open]) #chat>*{visibility:hidden}
 <aside id="dusk" class="light-title" aria-hidden="true"><div><small>✦  NIGHTFALL  ✦</small>
 <strong>The Firefly Hour</strong><em>Three stars gathered. A thousand tiny lights answer.</em></div></aside>
 <output id="score" aria-label="Stars collected" aria-live="polite"><span>★</span><b>0/3</b></output>
-<button id="revisit" hidden>☀ Sunflowers</button>
+<button id="revisit" hidden aria-haspopup="dialog">🌻 Sunflowers</button>
+<dialog id="sun-menu" aria-label="Sunflowers">
+ <small>THE NIGHT GARDEN</small>
+ <h2>Ready for sunrise?</h2>
+ <button id="grow">Plant Sunflowers</button>
+ <button id="skip">Skip to Day</button>
+ <button id="keep">Stay in the Night</button>
+</dialog>
 <dialog id="chapter" aria-labelledby="chapter-name">
  <article>
  <svg viewBox="0 0 120 120" aria-hidden="true">
