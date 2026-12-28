@@ -244,6 +244,9 @@ function renderWorkCards(items) {
         if (item.pdf) {
             actions += '<a class="card-secondary" href="' + escapeAttr(item.pdf) + '" target="_blank" rel="noopener" type="application/pdf">Preview One-page PDF</a>';
         }
+        if (item.github) {
+            actions += '<a class="card-secondary" title="Brief2BI on GitHub" aria-label="Brief2BI on GitHub" href="' + escapeAttr(item.github) + '" target="_blank" rel="noopener"><img width="24" height="24" alt="GitHub" src="assets/github-mark.png"></a>';
+        }
         if (item.link && item.lab) {
             var isZip = /\.zip(?:[?#]|$)/i.test(item.link);
             actions += isZip

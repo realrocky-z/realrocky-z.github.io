@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SQL Forge (SQLF)</title>
+<title>Brief2BI</title>
 <style>
 @page{size:A4;margin:18mm}*{box-sizing:border-box}body{margin:0;color:#1b1f24;background:#fff;font-family:Inter,"Microsoft YaHei","SimHei",sans-serif;font-size:10.5pt;line-height:1.65}main{max-width:174mm;margin:auto}.kicker{font-size:8.5pt;letter-spacing:.12em;color:#6e7681;margin:0 0 3mm}h1{font-size:20pt;line-height:1.3;margin:0 0 3mm;color:#1b1f24}h2{font-size:12.5pt;margin:5mm 0 1.5mm;line-height:1.4}p{margin:1.5mm 0}.lead{font-size:11pt;line-height:1.7;color:#353d45}.divider{height:1px;background:#d9ddda;margin:5mm 0}.columns{display:grid;grid-template-columns:1fr 1fr;gap:8mm}.section{break-inside:avoid}.section h2{margin-top:0}.section p{font-size:10.5pt}.caption{font-size:8.5pt;color:#6e7681;margin-top:2mm}.flow{display:flex;align-items:stretch;border:1px solid #d9ddda;margin-top:3mm;break-inside:avoid}.flow>div{flex:1;padding:3mm 3.5mm;border-right:1px solid #d9ddda}.flow>div:last-child{border:0}.flow strong{display:block;font-size:10pt;color:#1b1f24}.flow span{display:block;color:#6e7681;font-size:9pt;line-height:1.5;margin-top:1mm}.project-notes{border-left:2px solid #2d7886;padding-left:4mm;margin-top:5mm}.project-notes h2{margin:0 0 1mm}.project-notes p{font-size:10pt}a{color:#2f6f8f;text-decoration:none;overflow-wrap:anywhere}.footer{border-top:1px solid #d9ddda;display:flex;justify-content:space-between;margin-top:6mm;padding-top:2mm;font-size:8.5pt;color:#6e7681}.review{background:#f4f0e9;padding:8px 14px;margin:12px auto;max-width:174mm;font-size:12px;color:#5b554e}@media print{.review{display:none}}@media screen{body{background:#f6f5f2}main{background:white;padding:18mm;max-width:210mm;margin:12px auto;box-shadow:0 2px 12px #0001}}@media screen and (max-width:650px){main{margin:0;padding:24px}.columns{grid-template-columns:1fr;gap:15px}.flow{flex-direction:column}.flow>div{border-right:0;border-bottom:1px solid #d9ddda}.footer{flex-wrap:wrap}}
 </style>
@@ -11,22 +11,19 @@
 <body>
 
 <main>
-<p class="kicker">项目说明 / SQL · SQLITE · MCP</p>
-<h1>SQL Forge (SQLF)</h1>
-<p class="lead">SQL Forge (SQLF) 提供浏览器内 SQL 练习台和配套的本地 MCP 工具。你可以查看业务场景、表结构与指标口径，编写查询并比对结果。</p>
+<p class="kicker">BRIEF2BI　/　AGENT-ASSISTED BUSINESS ANALYTICS</p>
+<h1>从业务问题到可复核的分析报告</h1>
+<p class="lead">一个问题可能对应多种统计口径。Brief2BI 将业务约束、SQL、看板筛选和报告证据放进同一个工作区，让分析者在每次交接时都能检查结果。</p>
 <div class="divider"></div>
-<div class="columns">
-<section class="section"><h2>在线：编写 SQL 并查看结果</h2><p>页面提供 24 道练习题，覆盖订单、优惠券、设备和退款等场景。加载示例数据后，可以编写 SQL 并将结果与参考答案比对。表结构、关联关系和指标定义都在页面中提供。</p><p>SQL 在浏览器内执行。结果区最多显示 200 行，比对最多使用 1,000 行。</p></section>
-<section class="section"><h2>本地：通过 MCP 工具取数</h2><p>下载包包含六个模型上下文协议（Model Context Protocol，MCP）工具，分别用于查看场景与表结构、搜索字段、读取指标定义、检查 SQL 和执行查询。</p><p>将工具接入兼容 MCP 的客户端后，客户端即可调用这些接口。数据库连接设为只读。</p></section>
-</div>
-<h2>一次取数，从口径到结果</h2>
-<div class="flow" role="img" aria-label="取数过程：查看场景和口径、确认字段、检查 SQL、只读执行"><div><strong>1 · 看口径</strong><span>明确问题、时间范围与指标定义</span></div><div><strong>2 · 查字段</strong><span>查看表结构与关联关系</span></div><div><strong>3 · 检查 SQL</strong><span>编译查询并查看执行计划</span></div><div><strong>4 · 只读执行</strong><span>返回结果，记录工具调用</span></div></div>
-<p class="caption">图 1　SQL Forge (SQLF) 的查询流程。工具实现见下载包中的服务与查询模块。</p>
-<h2>实现要点</h2>
-<p><strong>明确指标口径。</strong>净 GMV 使用实付金额减去退款金额。账号规模按 <code>user_id</code> 去重，一台设备可以关联多个账号。</p>
-<p><strong>控制查询权限与资源。</strong>本地查询使用只读连接，并限制 SQL 类型、返回行数和执行时间。<code>run_sql</code> 默认返回 100 行，最多返回 200 行，执行时限为 5 秒。</p>
-<div class="project-notes"><h2>运行环境与测试</h2><p>场景数据为脚本生成的合成数据。项目使用 SQLite，切换到 Hive 或 Spark 时需按目标方言调整 SQL。当前数据集的 24 道题参考结果已由独立 Python 聚合脚本复算，Q20 和 Q21 的指标口径已据此修正。</p></div>
-<div class="footer"><span>钟睿弘 · SQL Forge (SQLF)</span><span>1</span></div>
-</main>
-</body>
-</html>
+<div class="columns"><section class="section"><h2>先确定要回答的问题</h2><p>录入决策目标、数据范围、指标定义和统计粒度。Agent 可以起草查询，分析者按筛选、关联和聚合模块复核 SQL。</p></section>
+<section class="section"><h2>沿用同一批数据</h2><p>SQL 在浏览器内运行。点击图表下钻，按所选范围拆解差额、观察留存或比较转化，决定哪些专题进入报告。</p></section></div>
+<h2>证据如何进入报告？</h2>
+<div class="flow"><div><b>01　查询</b><br>SQL 与原始行号</div><div><b>02　分析</b><br>指标与筛选快照</div><div><b>03　核验</b><br>发现与单元格引用</div><div><b>04　交付</b><br>报告与分析工作包</div></div>
+<p class="caption">变更查询或筛选范围后重新生成报告，避免沿用过期结论。</p>
+<h2>什么时候需要统计模型？</h2>
+<p>若问题是“哪类用户贡献了更多降幅”，用分组差额即可回答。若要预测类别，则需要带标签的独立样本。本地分类模块使用分层留出测试，同时报告多数类基准、宏平均 F1 和混淆矩阵。两种分析都不能单独证明因果。</p>
+<div class="project-notes"><h2>使用与扩展</h2><p>在线版无需密钥即可体验本地查询、看板和报告预览。模型请求会向所选服务商发送相应上下文，使用前请核对数据权限。</p><p>下载版可选装 scikit-learn、Quarto 和中文字体。通过 MCP 连接外部 Agent，读取导出的项目快照并执行只读查询。</p></div>
+<div class="divider"></div>
+<a href="https://realrocky-z.github.io/brief2bi/">在线体验 ↗</a>　　<a href="https://github.com/realrocky-z/brief2bi">github.com/realrocky-z/brief2bi</a>
+<div class="footer"><span>钟睿弘 · Brief2BI（原 SQL Forge）</span><span>v2.4　/　01</span></div>
+</main></body></html>

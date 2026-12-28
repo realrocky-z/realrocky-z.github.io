@@ -86,13 +86,14 @@ var CONFIG = {
         //     link:  "files/work/guochao-onepager.pdf"
         // },
         {
-            title: "SQL Forge (SQLF)",
-            desc:  "导入 SQLite / CSV，明确业务口径，生成并核对 SQL。工作区保存查询、运行记录和评分，下载包支持 MCP 接入。",
-            tags:  ["SQL", "SQLite", "MCP"],
+            title: "Brief2BI",
+            desc: "从业务目标出发，复核 SQL、下钻看板、核对报告证据。本地版支持 Python 分类评估和 Quarto 出版。",
+            tags: ["Agent", "SQL", "ECharts", "Python", "MCP"],
             image: "assets/work-quagent-logo.svg",
-            pdf:   "files/work/quagent-onepage.pdf",
-            lab:   "work/quagent/index.html",
-            link:  "files/work/sqlf-workbench.zip"
+            pdf: "files/work/quagent-onepage.pdf?v=240",
+            lab: "https://realrocky-z.github.io/brief2bi/work/quagent/",
+            github: "https://github.com/realrocky-z/brief2bi",
+            link: "https://realrocky-z.github.io/brief2bi/brief2bi.zip"
         }
         // Subsidy Abuse Analysis — Method Demo 已撤下展示入口，保留原文件。
     ],
