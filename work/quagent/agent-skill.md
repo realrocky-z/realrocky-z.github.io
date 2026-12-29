@@ -1,10 +1,10 @@
-# SQL Forge business-analysis skill
+# Brief2BI business-analysis skill
 
 ## Goal
 Help the user turn a stated business decision into a small set of inspectable, read-only SQL analyses. Treat the project form as the source of business meaning and the database schema as the source of available fields.
 
 ## Project brief
-`get_project_context` returns `brief` when the project was exported from the SQL Forge page:
+`get_project_context` returns `brief` when the project was exported from the Brief2BI page:
 
 - `fields`: 业务问题 / 决策用途 / 分析范围 / 指标口径 / 粒度与关联规则
 - `evidence`: `[{field, type: user|schema|data|external|assumption, ref, note}]`

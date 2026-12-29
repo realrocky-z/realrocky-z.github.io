@@ -1,29 +1,33 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Brief2BI</title>
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brief2BI · 从问题到证据</title>
 <style>
-@page{size:A4;margin:18mm}*{box-sizing:border-box}body{margin:0;color:#1b1f24;background:#fff;font-family:Inter,"Microsoft YaHei","SimHei",sans-serif;font-size:10.5pt;line-height:1.65}main{max-width:174mm;margin:auto}.kicker{font-size:8.5pt;letter-spacing:.12em;color:#6e7681;margin:0 0 3mm}h1{font-size:20pt;line-height:1.3;margin:0 0 3mm;color:#1b1f24}h2{font-size:12.5pt;margin:5mm 0 1.5mm;line-height:1.4}p{margin:1.5mm 0}.lead{font-size:11pt;line-height:1.7;color:#353d45}.divider{height:1px;background:#d9ddda;margin:5mm 0}.columns{display:grid;grid-template-columns:1fr 1fr;gap:8mm}.section{break-inside:avoid}.section h2{margin-top:0}.section p{font-size:10.5pt}.caption{font-size:8.5pt;color:#6e7681;margin-top:2mm}.flow{display:flex;align-items:stretch;border:1px solid #d9ddda;margin-top:3mm;break-inside:avoid}.flow>div{flex:1;padding:3mm 3.5mm;border-right:1px solid #d9ddda}.flow>div:last-child{border:0}.flow strong{display:block;font-size:10pt;color:#1b1f24}.flow span{display:block;color:#6e7681;font-size:9pt;line-height:1.5;margin-top:1mm}.project-notes{border-left:2px solid #2d7886;padding-left:4mm;margin-top:5mm}.project-notes h2{margin:0 0 1mm}.project-notes p{font-size:10pt}a{color:#2f6f8f;text-decoration:none;overflow-wrap:anywhere}.footer{border-top:1px solid #d9ddda;display:flex;justify-content:space-between;margin-top:6mm;padding-top:2mm;font-size:8.5pt;color:#6e7681}.review{background:#f4f0e9;padding:8px 14px;margin:12px auto;max-width:174mm;font-size:12px;color:#5b554e}@media print{.review{display:none}}@media screen{body{background:#f6f5f2}main{background:white;padding:18mm;max-width:210mm;margin:12px auto;box-shadow:0 2px 12px #0001}}@media screen and (max-width:650px){main{margin:0;padding:24px}.columns{grid-template-columns:1fr;gap:15px}.flow{flex-direction:column}.flow>div{border-right:0;border-bottom:1px solid #d9ddda}.footer{flex-wrap:wrap}}
-</style>
-</head>
-<body>
-
-<main>
-<p class="kicker">BRIEF2BI　/　AGENT-ASSISTED BUSINESS ANALYTICS</p>
-<h1>从业务问题到可复核的分析报告</h1>
-<p class="lead">一个问题可能对应多种统计口径。Brief2BI 将业务约束、SQL、看板筛选和报告证据放进同一个工作区，让分析者在每次交接时都能检查结果。</p>
-<div class="divider"></div>
-<div class="columns"><section class="section"><h2>先确定要回答的问题</h2><p>录入决策目标、数据范围、指标定义和统计粒度。Agent 可以起草查询，分析者按筛选、关联和聚合模块复核 SQL。</p></section>
-<section class="section"><h2>沿用同一批数据</h2><p>SQL 在浏览器内运行。点击图表下钻，按所选范围拆解差额、观察留存或比较转化，决定哪些专题进入报告。</p></section></div>
-<h2>证据如何进入报告？</h2>
-<div class="flow"><div><b>01　查询</b><br>SQL 与原始行号</div><div><b>02　分析</b><br>指标与筛选快照</div><div><b>03　核验</b><br>发现与单元格引用</div><div><b>04　交付</b><br>报告与分析工作包</div></div>
-<p class="caption">变更查询或筛选范围后重新生成报告，避免沿用过期结论。</p>
-<h2>什么时候需要统计模型？</h2>
-<p>若问题是“哪类用户贡献了更多降幅”，用分组差额即可回答。若要预测类别，则需要带标签的独立样本。本地分类模块使用分层留出测试，同时报告多数类基准、宏平均 F1 和混淆矩阵。两种分析都不能单独证明因果。</p>
-<div class="project-notes"><h2>使用与扩展</h2><p>在线版无需密钥即可体验本地查询、看板和报告预览。模型请求会向所选服务商发送相应上下文，使用前请核对数据权限。</p><p>下载版可选装 scikit-learn、Quarto 和中文字体。通过 MCP 连接外部 Agent，读取导出的项目快照并执行只读查询。</p></div>
-<div class="divider"></div>
-<a href="https://realrocky-z.github.io/brief2bi/">在线体验 ↗</a>　　<a href="https://github.com/realrocky-z/brief2bi">github.com/realrocky-z/brief2bi</a>
-<div class="footer"><span>钟睿弘 · Brief2BI（原 SQL Forge）</span><span>v2.4　/　01</span></div>
-</main></body></html>
+@page{size:A4;margin:18mm}
+*{box-sizing:border-box}body{margin:auto;max-width:174mm;color:#1b1f24;font:10.5pt/1.65 "Microsoft YaHei",sans-serif}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:1.5pt solid #174e4b;padding-bottom:3mm;color:#174e4b}
+small,footer,figcaption{font-size:8.5pt;letter-spacing:.02em;color:#53656a}
+header b{font:bold 19pt Georgia}h1{font-size:26pt;margin:9mm 0 2mm;line-height:1.35;letter-spacing:.01em}
+p{margin:1.5mm 0}h2{margin:0 0 2mm;font-size:13pt}figure{margin:7mm 0 6mm;padding:6mm;background:#f1f6f4;break-inside:avoid}
+.row{margin:3mm 0;font-size:10pt;gap:4mm}.row>span{width:31mm}.row strong{width:31mm;text-align:right;font-size:12.5pt}
+.track{flex:1;background:#d9e5e1;height:4mm}i{display:block;background:#14645c;height:100%}
+figcaption{margin-top:4mm}section{display:grid;grid-template-columns:12mm 1fr;gap:3mm;padding:4mm 0;border-top:1px solid #ced8d7}
+section b{font:italic 16pt Georgia;color:#14645c}section h2{margin:0}footer{margin-top:4mm;padding-top:4mm;border-top:1.5pt solid #174e4b}a{color:#155a55;text-underline-offset:3px}
+@media screen{body{padding:5vw;max-width:900px}}@media(max-width:520px){.row{flex-wrap:wrap}.track{min-width:100%}footer{flex-wrap:wrap}}
+</style></head><body>
+<header><b>Brief2BI</b><small>AGENT-ASSISTED BUSINESS ANALYTICS　 /　 2.4.1</small></header>
+<h1>SQL 能运行，指标就算对了吗？</h1>
+<p>Brief2BI 把业务定义、SQL、交互看板和报告放进同一个工作区。分析者可以逐步检查：模型理解的是哪个问题，计算用的是哪些记录，结论有没有证据。</p>
+<figure>
+<h2>同一批交易，两种成功率</h2>
+<p>订单 A 首次支付成功。订单 B 第一次失败，第二次成功。</p>
+<div class="row"><span>按支付尝试</span><div class="track"><i style="width:66.667%"></i></div><strong>2/3　66.7%</strong></div>
+<div class="row"><span>按订单</span><div class="track"><i></i></div><strong>2/2　100%</strong></div>
+<p>看通道表现，保留每次尝试；看订单是否支付完成，先按订单判断是否成功。<b>选择分母，是写 SQL 之前的业务决策。</b></p>
+<figcaption>图 1　支付成功率的两种定义。来源：<a href="https://github.com/realrocky-z/brief2bi/blob/main/scripts/check_semantics.py">合成测试 · retry</a>，2 笔订单，3 次尝试。非生产数据。</figcaption>
+</figure>
+<section><b>01</b><div><h2>先确认指标，再让 Agent 起草查询</h2><p>明确业务目标、统计粒度和时间范围，结合真实表结构生成提案。按模块检查关联、筛选和聚合，保留人工修订与评分。</p></div></section>
+<section><b>02</b><div><h2>从看板下钻到记录，把证据带进报告</h2><p>浏览器内运行 SQLite 查询。用 ECharts 查看异动，按组拆解差额，再将选中的专题加入报告。贡献说明变化来自哪里，原因仍需进一步验证。</p></div></section>
+<section><b>03</b><div><h2>把同一份项目交给其他分析工具</h2><p>导出项目快照后，外部 Agent 可通过 MCP 读取口径并执行只读查询。本地版可选用 Python 评估分类模型，使用 Quarto 出版 PDF。</p></div></section>
+<footer><span>钟睿弘　 /　 Brief2BI</span><a href="https://realrocky-z.github.io/brief2bi/">打开工作台</a><a href="https://realrocky-z.github.io/brief2bi/work/quagent/guide.html">44 秒演示</a><a href="https://github.com/realrocky-z/brief2bi">GitHub ↗</a></footer>
+</body></html>

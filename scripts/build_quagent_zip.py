@@ -12,9 +12,9 @@ import tempfile
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-README = '''# SQL Forge (SQLF)
+README = '''# Brief2BI
 
-SQL Forge (SQLF) 提供浏览器内 SQL 练习台和配套的本地 MCP 工具。示例数据由脚本生成。在线工作台与本地工具是两个使用入口。
+Brief2BI 提供浏览器内 SQL 练习台和配套的本地 MCP 工具。示例数据由脚本生成。在线工作台与本地工具是两个使用入口。
 
 ## 运行
 

@@ -12,7 +12,10 @@ if OUT.exists():
 OUT.mkdir()
 for name in ['index.html','css','js','assets','blog','files','work']:
     src=ROOT/name
-    if src.is_dir():shutil.copytree(src,OUT/name)
+    if src.is_dir():
+        # Historical downloads stay in version control, not in the live workshop.
+        shutil.copytree(src, OUT/name, ignore=shutil.ignore_patterns(
+            'quagent-local.zip', 'sqlf-workbench.zip', 'quagent-workbench.pdf'))
     else:shutil.copy2(src,OUT/name)
 # Only indexed Blog pages are public; remove legacy exports and nested backups too.
 index = (ROOT / 'blog' / 'posts.js').read_text(encoding='utf-8')

@@ -1,4 +1,4 @@
-"""Expose a saved SQL Forge project through the MCP stdio transport (stdlib only).
+"""Expose a saved Brief2BI project through the MCP stdio transport (stdlib only).
 
 与页面同一套口径契约：项目 JSON 里的 brief 会原样带给 Agent，
 包含五栏字段、证据和「仍需用户输入」的问题。
@@ -63,13 +63,13 @@ def handle(message, connection, context, project_file):
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": request_id, "result": {"tools": mcp_tools()}}
     if method == "resources/list":
-        return {"jsonrpc": "2.0", "id": request_id, "result": {"resources": [{"uri": "sqlforge://project/context", "name": "SQL Forge project context", "mimeType": "application/json", "description": "Project form, business brief with evidence and open questions, and the observed SQLite schema; no rows."}, {"uri": "sqlforge://project/skill", "name": "SQL Forge analysis skill", "mimeType": "text/markdown", "description": "Business-analysis workflow, evidence rules, and SQL constraints."}]}}
+        return {"jsonrpc": "2.0", "id": request_id, "result": {"resources": [{"uri": "brief2bi://project/context", "name": "Brief2BI project context", "mimeType": "application/json", "description": "Project form, business brief with evidence and open questions, and the observed SQLite schema; no rows."}, {"uri": "brief2bi://project/skill", "name": "Brief2BI analysis skill", "mimeType": "text/markdown", "description": "Business-analysis workflow, evidence rules, and SQL constraints."}]}}
     if method == "resources/read":
         uri = params.get("uri", "")
-        if uri == "sqlforge://project/context":
+        if uri == "brief2bi://project/context":
             text = json.dumps(context, ensure_ascii=False, indent=2)
             mime = "application/json"
-        elif uri == "sqlforge://project/skill":
+        elif uri == "brief2bi://project/skill":
             text = (Path(__file__).parent / "work/quagent/agent-skill.md").read_text(encoding="utf-8")
             mime = "text/markdown"
         else:
@@ -89,8 +89,8 @@ def handle(message, connection, context, project_file):
             instruction = "Use the original business question, decision, scope, metric definitions, grain, and open questions in the saved project context. Run the current or explicitly supplied read-only SQL query with run_readonly_sql if results are not already available in this conversation. Explain what the returned rows directly show, cite field names and values, state the returned row count and limitations, and say what the result cannot establish. Do not invent comparisons, causal effects, or business impact."
             description = "Interpret SQL query results against the user's original business goal."
         else:
-            instruction = "Use the SQL Forge tools to inspect the project and verify your suggestions."
-            description = "SQL Forge business-analysis workflow"
+            instruction = "Use the Brief2BI tools to inspect the project and verify your suggestions."
+            description = "Brief2BI business-analysis workflow"
         return {"jsonrpc": "2.0", "id": request_id, "result": {"description": description, "messages": [{"role": "user", "content": {"type": "text", "text": skill + "\n\nProject context:\n" + json.dumps(context, ensure_ascii=False, indent=2) + "\n\n" + instruction}}]}}
     if method == "tools/call":
         name = params.get("name", "")
@@ -109,11 +109,11 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stdin.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="Expose a SQL Forge saved project as MCP tools over stdio")
-    parser.add_argument("--project", required=True, help="Path to an exported SQL Forge project JSON file")
+    parser = argparse.ArgumentParser(description="Expose a Brief2BI saved project as MCP tools over stdio")
+    parser.add_argument("--project", required=True, help="Path to an exported Brief2BI project JSON file")
     args = parser.parse_args()
     connection, context = make_server(args.project)
-    print("SQL Forge MCP server ready; data remains in this local process.", file=sys.stderr, flush=True)
+    print("Brief2BI MCP server ready; data remains in this local process.", file=sys.stderr, flush=True)
     try:
         for line in sys.stdin:
             try:

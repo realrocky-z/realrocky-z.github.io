@@ -11,17 +11,17 @@
     root.QUAGENT_COPY = {
 
         meta: {
-            title: "SQL Forge (SQLF) · SQL 在线练习",
+            title: "Brief2BI · SQL 在线练习",
             back: "← Workshop",
-            navTitle: "SQL Forge (SQLF)",
+            navTitle: "Brief2BI",
             navSuffix: " · SQL 在线练习",
             pdf: "一页纸说明（PDF）"
         },
 
         hero: {
             kicker: "SQL 练习台 · 在线查询与本地 MCP 工具",
-            title: "SQL Forge (SQLF)",
-            leadHtml: "SQL Forge (SQLF) 提供浏览器内 SQL 练习台和配套的本地 MCP 工具。你可以查看业务场景、表结构与指标口径，编写查询并比对结果。",
+            title: "Brief2BI",
+            leadHtml: "Brief2BI 提供浏览器内 SQL 练习台和配套的本地 MCP 工具。你可以查看业务场景、表结构与指标口径，编写查询并比对结果。",
             steps: [
                 "<strong>查看口径。</strong>确认题目要求的日期范围、订单状态和指标定义。",
                 "<strong>确认字段。</strong>查看表结构和关联关系，确认数据粒度。",
@@ -202,7 +202,7 @@
         },
 
         banner: {
-            html: "<strong>请通过本地服务打开练习页。</strong> 在 SQL Forge 解压目录运行 <code>python serve.py</code>，再打开终端显示的网址。"
+            html: "<strong>请通过本地服务打开练习页。</strong> 在 Brief2BI 解压目录运行 <code>python serve.py</code>，再打开终端显示的网址。"
         },
 
         modal: {

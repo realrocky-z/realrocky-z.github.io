@@ -1,4 +1,4 @@
-"""Build the public SQL Forge portable archive from repository files."""
+"""Build the public Brief2BI portable archive from repository files."""
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1]

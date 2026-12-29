@@ -38,7 +38,7 @@ function readImportHistory() {
 }
 function recordImport(meta) {
   const entry = {
-    name: String(meta.importLabel || meta.title || "SQL Forge 示例").slice(0, 180),
+    name: String(meta.importLabel || meta.title || "Brief2BI 示例").slice(0, 180),
     type: String(meta.importKind || "示例数据").slice(0, 40),
     tables: schema.length,
     importedAt: new Date().toISOString(),
@@ -1373,7 +1373,7 @@ $("enter-workbench").onclick = () => {
 };
 $("export-agent-analysis").onclick = () => {
   if (!agentResult) return;
-  const report = ["SQL Forge · Agent 分析记录", "项目：" + $("title").value.trim(), "\n业务口径：\n" + businessNotes(), "\nAgent 分析：\n" + agentResult.analysis, "\n猜你想查：\n" + agentResult.suggestions.map((x, i) => (i + 1) + ". " + x.question + "\n" + x.reason + "\n" + x.sql).join("\n\n"), latestInterpretation ? "\n查询结果解读：\n" + latestInterpretation : ""].join("\n");
+  const report = ["Brief2BI · Agent 分析记录", "项目：" + $("title").value.trim(), "\n业务口径：\n" + businessNotes(), "\nAgent 分析：\n" + agentResult.analysis, "\n猜你想查：\n" + agentResult.suggestions.map((x, i) => (i + 1) + ". " + x.question + "\n" + x.reason + "\n" + x.sql).join("\n\n"), latestInterpretation ? "\n查询结果解读：\n" + latestInterpretation : ""].join("\n");
   download("sqlf-agent-analysis.txt", report, "text/plain");
 };
 $("new-project").onclick = () => {
@@ -1485,7 +1485,7 @@ $("export").onclick = () =>
     });
     const file = prepareDownload("sqlf-project.json", payload);
     $("export-dialog-title").textContent = "项目已导出";
-    $("export-dialog-copy").innerHTML = '<p>项目文件包含业务数据库、表结构、项目口径、Agent 分析记录和已保存查询。</p><p>在 SQL Forge 首页选择“Open a saved project”即可恢复；也可将该文件配置为 Codex、Claude Code 等 MCP 客户端的项目路径。文件未加密。</p>';
+    $("export-dialog-copy").innerHTML = '<p>项目文件包含业务数据库、表结构、项目口径、Agent 分析记录和已保存查询。</p><p>在 Brief2BI 首页选择“Open a saved project”即可恢复；也可将该文件配置为 Codex、Claude Code 等 MCP 客户端的项目路径。文件未加密。</p>';
     $("export-file-meta").textContent = `${file.name} · ${formatBytes(file.size)}。如果浏览器没有开始下载，点「再下载一次」。`;
     $("project-export-dialog").showModal();
   });
@@ -1557,7 +1557,7 @@ $("export-result-interpretation").onclick = () => {
   if (!latestInterpretation) return;
   const goal = briefDraft?.task?.trim() || readBusiness()["业务问题"];
   const text = [
-    "SQL Forge · 查询结果解读",
+    "Brief2BI · 查询结果解读",
     "项目：" + $("title").value.trim(),
     "最初目标：" + (goal || "未填写"),
     "业务口径：",

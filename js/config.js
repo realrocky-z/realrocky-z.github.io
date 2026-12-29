@@ -87,10 +87,10 @@ var CONFIG = {
         // },
         {
             title: "Brief2BI",
-            desc: "从业务目标出发，复核 SQL、下钻看板、核对报告证据。本地版支持 Python 分类评估和 Quarto 出版。",
+            desc: "Turn a business question into reviewable SQL, interactive charts and an evidence-backed report. Connect a local project to your agent via MCP.",
             tags: ["Agent", "SQL", "ECharts", "Python", "MCP"],
             image: "assets/work-quagent-logo.svg",
-            pdf: "files/work/quagent-onepage.pdf?v=240",
+            pdf: "files/work/quagent-onepage.pdf?v=241",
             lab: "https://realrocky-z.github.io/brief2bi/work/quagent/",
             github: "https://github.com/realrocky-z/brief2bi",
             link: "https://realrocky-z.github.io/brief2bi/brief2bi.zip"

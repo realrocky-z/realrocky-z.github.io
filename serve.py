@@ -1,4 +1,4 @@
-"""Local SQL Forge server, Agent tool router, and optional MCP-compatible API bridge."""
+"""Local Brief2BI server, Agent tool router, and optional MCP-compatible API bridge."""
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -247,7 +247,7 @@ class ForgeHandler(SimpleHTTPRequestHandler):
 
     def do_OPTIONS(self):
         if not self.loopback_only():
-            self.send_json(403, {"error": "Local API requests are restricted to SQL Forge"})
+            self.send_json(403, {"error": "Local API requests are restricted to Brief2BI"})
             return
         self.send_response(204)
         origin = self.headers.get("Origin", "")
@@ -263,7 +263,7 @@ class ForgeHandler(SimpleHTTPRequestHandler):
     def do_POST(self):
         global ACTIVE_PROVIDER, API_KEY, API_MODEL, API_BASE_URL
         if not self.loopback_only():
-            self.send_json(403, {"error": "Local API requests are restricted to the SQL Forge page"})
+            self.send_json(403, {"error": "Local API requests are restricted to the Brief2BI page"})
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -327,6 +327,6 @@ class ForgeHandler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"SQL Forge: http://127.0.0.1:{PORT}/work/quagent/", flush=True)
+    print(f"Brief2BI: http://127.0.0.1:{PORT}/work/quagent/", flush=True)
     print("API keys entered on the local page stay in this process and are never written to disk.", flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), ForgeHandler).serve_forever()

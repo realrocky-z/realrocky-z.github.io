@@ -1,4 +1,4 @@
-# SQL Forge V2 变更记录
+# Brief2BI V2 变更记录
 
 ## v2.0.2
 
